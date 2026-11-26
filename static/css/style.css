@@ -8,7 +8,7 @@
 }
 body { font-family: 'Noto Sans', sans-serif; }
 .publication-title, .publication-authors, .teaser, .title { font-family: 'Google Sans', sans-serif; }
-.publication-authors a { color: hsl(204, 86%, 53%) !important; }
+.publication-authors a { color: inherit !important; }
 .publication-authors a:hover { text-decoration: underline; }
 .author-block { display: inline-block; }
 .link-block a { margin: 5px 2px; }
