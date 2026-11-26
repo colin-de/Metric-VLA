@@ -86,3 +86,5 @@ video.clip { display: block; width: 100%; height: auto; border-radius: 8px; marg
 .affil-logo.lg-siemens { height: .58em; vertical-align: .04em; }
 .affils { font-size: 1.1rem !important; margin-top: .2rem; }
 .affils .affil { margin: 0 .7em; }
+.hl-pose { color: #004d6f; background: #e1eef5; padding: 0 .18em; border-radius: 4px; box-shadow: inset 0 -3px 0 #397da6; }
+.hl-act { color: #3f8f4c; }
