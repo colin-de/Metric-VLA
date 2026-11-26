@@ -80,7 +80,9 @@ video.clip { display: block; width: 100%; height: auto; border-radius: 8px; marg
 .clips video.clip { margin-bottom: .5rem; }
 .clips figcaption { font-size: .9rem; color: var(--ink-2); line-height: 1.5; }
 .button .icon.hf { font-size: 1.05em; filter: grayscale(1); opacity: .7; }
-.logos { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 18px 44px; margin: 1.4rem 0 .4rem; }
-.logos img { display: block; width: auto; }
-.lg-tum { height: 34px; } .lg-mcml { height: 22px; } .lg-meta { height: 26px; } .lg-siemens { height: 28px; }
-@media (max-width: 768px) { .logos { gap: 14px 28px; } .lg-tum { height: 28px; } .lg-mcml { height: 24px; } .lg-meta { height: 21px; } .lg-siemens { height: 18px; } }
+.affil-logo { display: inline-block; width: auto; height: .8em; vertical-align: -.06em; margin: 0 .28em 0 .08em; }
+.affil-logo.lg-mcml { height: .5em; vertical-align: .08em; }
+.affil-logo.lg-meta { height: .7em; vertical-align: -.02em; }
+.affil-logo.lg-siemens { height: .58em; vertical-align: .04em; }
+.affils { font-size: 1.1rem !important; margin-top: .2rem; }
+.affils .affil { margin: 0 .7em; }
