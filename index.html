@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Metric-VLA: Closing the Loop Between 3D Object Pose and Action</title>
+  <meta name="description" content="Metric-VLA closes the loop between 3D object pose and action: a goal reasoner, two continuous pose tokens and a CAD-free tracker let one VLA policy follow metric, semantic and composed instructions.">
+  <meta name="keywords" content="Metric-VLA, vision-language-action, object pose, robot manipulation, LIBERO-Pose, ROP">
+  <meta property="og:title" content="Metric-VLA: Closing the Loop Between 3D Object Pose and Action">
+  <meta property="og:description" content="A VLA policy conditioned on the current object pose and its remaining residual to a language-specified goal.">
+  <meta property="og:image" content="static/images/teaser.png">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro" rel="stylesheet">
+  <link rel="stylesheet" href="static/css/bulma.min.css">
+  <link rel="stylesheet" href="static/css/style.css">
+</head>
+<body>
+
+<section class="hero">
+  <div class="hero-body">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered">
+        <div class="column has-text-centered">
+          <h1 class="title is-2 publication-title">Metric-VLA: Closing the Loop Between<br>3D Object Pose and Action</h1>
+
+          <div class="is-size-5 publication-authors">
+            <span class="author-block"><a href="https://colin-de.github.io/">Weihang Li</a><sup>1,2</sup>,</span>
+            <span class="author-block">Junwen Huang<sup>1,2</sup>,</span>
+            <span class="author-block">Muayad Chalabi<sup>1</sup>,</span>
+            <span class="author-block">Yuan Feng<sup>1</sup>,</span>
+            <span class="author-block">Yuming Li<sup>1,4</sup>,</span>
+            <span class="author-block">Junsheng Ding<sup>1</sup>,</span>
+            <span class="author-block">Yuan Tian<sup>3</sup>,</span>
+            <span class="author-block">Can Lin<sup>1</sup>,</span>
+            <span class="author-block">Slobodan Ilic<sup>1,4</sup>,</span>
+            <span class="author-block"><a href="https://www.cs.cit.tum.de/camp/members/benjamin-busam/">Benjamin Busam</a><sup>1,2</sup></span>
+          </div>
+          <div class="is-size-5 publication-authors">
+            <span class="author-block"><sup>1</sup>Technical University of Munich</span>&nbsp;&nbsp;&nbsp;
+            <span class="author-block"><sup>2</sup>Munich Center for Machine Learning</span>&nbsp;&nbsp;&nbsp;
+            <span class="author-block"><sup>3</sup>Meta</span>&nbsp;&nbsp;&nbsp;
+            <span class="author-block"><sup>4</sup>Siemens AG</span>
+          </div>
+
+          <div class="column has-text-centered">
+            <div class="publication-links">
+              <!-- TODO: replace with the arXiv abs URL once the paper is listed, and drop the "is-disabled" class. -->
+              <span class="link-block">
+                <a class="button is-normal is-rounded is-dark is-disabled" aria-disabled="true">
+                  <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v15H6z M14 2v6h6 M9 13h8 M9 17h8"/></svg></span>
+                  <span>arXiv (soon)</span>
+                </a>
+              </span>
+              <span class="link-block">
+                <a href="https://github.com/colin-de/Metric-VLA" class="button is-normal is-rounded is-dark">
+                  <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5 M16 7l5 5-5 5 M13.5 4l-3 16"/></svg></span>
+                  <span>Code</span>
+                </a>
+              </span>
+              <span class="link-block">
+                <a href="#benchmarks" class="button is-normal is-rounded is-dark">
+                  <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10 M10 20V4 M16 20v-7 M22 20H2"/></svg></span>
+                  <span>Benchmarks</span>
+                </a>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="hero teaser">
+  <div class="container is-max-widescreen">
+    <div class="hero-body">
+      <img src="static/images/teaser.png" width="1941" height="879" class="paper-fig" alt="Overview: a standard VLA maps images and an instruction to actions with visual feedback only; Metric-VLA adds a semantic goal reasoner, pose tokens and an object tracker so the goal residual shrinks from 21.9 cm to 0 during execution. Three ROP examples show a semantic, a metric and a composed command.">
+      <h2 class="subtitle has-text-centered">
+        <b>Metric-VLA</b> bridges 3D object pose with VLA action generation.
+        (1) A semantic goal reasoner maps language to an object goal pose.
+        (2) Pose tokens condition the action expert on the current pose and the goal residual.
+        (3) An object tracker updates both after each action chunk.
+      </h2>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3">Abstract</h2>
+        <div class="content has-text-justified">
+          <p>
+            Vision-language-action (VLA) policies learn diverse manipulation skills from large-scale, task-oriented datasets, yet often struggle with metric instructions such as <i>“move the bottle 10&nbsp;cm to the right”</i>. Following these commands requires tracking the object's motion and determining how much remains to reach the target, quantities that current VLAs typically leave implicit.
+            We present Metric-VLA, which closes the loop directly between 3D object pose and action. A goal reasoner combines visual grounding with geometric composition to translate the instruction into a 3D object goal pose. Two continuous pose tokens provide the action expert with the current pose of the commanded object and its remaining residual to the goal. After each action chunk, a CAD-free tracker fuses visual tracks with gripper kinematics to update the object pose and goal residual. The consequence of acting becomes the next condition for planning.
+            We evaluate metric instructions, spatial relations, and their compositions using the achieved object pose. For this, we introduce LIBERO-Pose and ROP to benchmark simulated and real robot actions. On LIBERO-Pose, Metric-VLA outperforms the strongest of seven learned baselines, raising overall success from 17.4% to 71.3%; on ROP, it improves over π<sub>0.5</sub> from 24.0% to 72.7%.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="motivation">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered has-text-centered">
+      <div class="column">
+        <h2 class="title is-3">Motivation</h2>
+        <video class="clip" autoplay muted loop playsinline preload="metadata" poster="static/videos/motivation_loop.jpg"><source src="static/videos/motivation_loop.mp4" type="video/mp4"></video>
+        <div class="content has-text-justified">
+          <p>To follow <i>“move the bottle 10&nbsp;cm to the right”</i>, a policy has to know how far the object has moved and how much remains. Pose estimation and policy learning have developed apart, so current VLAs leave both quantities implicit. Metric-VLA puts them in one loop: the residual to the goal conditions the policy, and every action changes the pose that the next residual is computed from.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered has-text-centered">
+      <div class="column">
+        <h2 class="title is-3">Method</h2>
+        <img src="static/images/method.png" width="1934" height="578" class="paper-fig" loading="lazy" alt="Method diagram with three panels: (a) semantic goal reasoning at command time, (b) object pose tokens updated after every chunk, (c) pose-conditioned action generation replanned after every chunk, with a relative pose tracker feeding the new pose back.">
+        <div class="content has-text-justified">
+          <p>
+            <strong>Overview of Metric-VLA.</strong>
+            (a) At command time, the goal reasoner grounds the subject and reference objects in a calibrated RGB-D image and composes an SE(3) goal pose from learned relational placement and geometric primitives for stated distances and angles.
+            (b) A pose tokenizer maps the commanded object's current pose and its residual to the goal into two continuous tokens and a modulation vector.
+            (c) The action expert of π<sub>0.5</sub> attends to the vision-language context and the two pose tokens. After each action chunk, a CAD-free relative pose tracker fuses visual point tracks with gripper kinematics to update the pose, and the loop repeats. The goal stays fixed; the tracked pose keeps updating what the policy sees.
+          </p>
+        </div>
+        <div class="clips">
+          <figure>
+            <video class="clip" autoplay muted loop playsinline preload="metadata" poster="static/videos/residual_walkthrough.jpg"><source src="static/videos/residual_walkthrough.mp4" type="video/mp4"></video>
+            <figcaption>A metric instruction defines a goal pose. As the robot acts, the tracked pose answers what has changed, and the residual answers how much remains (21.9&nbsp;cm → 15.0&nbsp;cm → 0).</figcaption>
+          </figure>
+          <figure>
+            <video class="clip" autoplay muted loop playsinline preload="metadata" poster="static/videos/sim_pipeline.jpg"><source src="static/videos/sim_pipeline.mp4" type="video/mp4"></video>
+            <figcaption>The same loop in LIBERO-Pose: object-centric pose estimation, a language-grounded goal, residual estimation, and pose-conditioned closed-loop manipulation.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="benchmarks">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered has-text-centered">
+      <div class="column">
+        <h2 class="title is-3">Benchmarks: LIBERO-Pose and ROP</h2>
+        <img src="static/images/benchmarks.png" width="1940" height="829" class="paper-fig" loading="lazy" alt="Seven task types shared by both benchmarks, one per column: POS, ROT, JNT (metric), R-BT, R-ON, F-PART (semantic), C-GAP (composed). Row (a) shows final states in LIBERO-Pose simulation; row (b) shows final states of ROP demonstrations on a Franka Research 3 with the start pose as a translucent overlay.">
+        <div class="content has-text-justified">
+          <p>
+            Both benchmarks score a command by the <i>achieved object pose</i>, not by a logical task predicate. <b>Metric</b> commands state a translation or rotation, <b>semantic</b> commands state a spatial relation or a functional orientation, and <b>composed</b> commands bind a metric distance to a relation.
+            (a) <b>LIBERO-Pose</b> extends LIBERO with 15k teacher demonstrations and 540 evaluation tasks on 30 objects (10 unseen), with commanded motions down to 1.5&nbsp;cm and 8°.
+            (b) <b>ROP</b> (Robot Object Pose in Real World) provides 2,288 demonstrations and 121 test cases (20 on unseen objects) across 24 household objects with scanned digital twins on a Franka Research&nbsp;3; translucent overlays mark the initial object pose.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="rollouts">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered has-text-centered">
+      <div class="column">
+        <h2 class="title is-3">Closed-Loop Rollouts</h2>
+        <p class="sub">Metric-VLA with predicted current and goal poses. The inset shows the remaining residual to the goal, updated after every action chunk.</p>
+        <div class="rollouts">
+          <figure>
+            <video autoplay muted loop playsinline preload="metadata" poster="static/videos/sim_remote_on_box.jpg"><source src="static/videos/sim_remote_on_box.mp4" type="video/mp4"></video>
+            <figcaption><span class="chip sim">LIBERO-Pose</span> <span class="chip sem">semantic</span> <i>“Place the remote control on top of the box.”</i></figcaption>
+          </figure>
+          <figure>
+            <video autoplay muted loop playsinline preload="metadata" poster="static/videos/sim_box_move_rotate.jpg"><source src="static/videos/sim_box_move_rotate.mp4" type="video/mp4"></video>
+            <figcaption><span class="chip sim">LIBERO-Pose</span> <span class="chip met">metric</span> translate and rotate the box, viewed from above</figcaption>
+          </figure>
+          <figure>
+            <video autoplay muted loop playsinline preload="metadata" poster="static/videos/rop_mug_between.jpg"><source src="static/videos/rop_mug_between.mp4" type="video/mp4"></video>
+            <figcaption><span class="chip real">ROP</span> <span class="chip sem">semantic</span> place the green mug between two objects (2× speed)</figcaption>
+          </figure>
+          <figure>
+            <video autoplay muted loop playsinline preload="metadata" poster="static/videos/rop_bottle_move_rotate.jpg"><source src="static/videos/rop_bottle_move_rotate.mp4" type="video/mp4"></video>
+            <figcaption><span class="chip real">ROP</span> <span class="chip met">metric</span> move the bottle forward and left, then rotate it clockwise (2× speed)</figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="results">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered has-text-centered">
+      <div class="column">
+        <h2 class="title is-3">Results</h2>
+
+        <h3 class="title is-4">LIBERO-Pose: overall success rate (%)</h3>
+        <p class="sub">540 tasks, one rollout per task, all methods fine-tuned on the same 15k demonstrations. Metric-VLA runs with predicted current and goal poses.</p>
+        <div class="bars" role="img" aria-label="Overall success rate on LIBERO-Pose: Metric-VLA 71.3 percent, Cosmos Policy 17.4, pi 0.5 4.4, SpatialVLA 3.9, GeoVLA 3.5, OpenVLA-OFT 1.3, Fast-WAM 1.3, PointACT 0.4.">
+          <div class="bar ours"><span class="lab">Metric-VLA (ours)</span><span class="track"><i style="width:71.3%"></i><b>71.3</b></span></div>
+          <div class="bar"><span class="lab">Cosmos Policy</span><span class="track"><i style="width:17.4%"></i><b>17.4</b></span></div>
+          <div class="bar"><span class="lab">π<sub>0.5</sub></span><span class="track"><i style="width:4.4%"></i><b>4.4</b></span></div>
+          <div class="bar"><span class="lab">SpatialVLA <small>RGB-D</small></span><span class="track"><i style="width:3.9%"></i><b>3.9</b></span></div>
+          <div class="bar"><span class="lab">GeoVLA <small>RGB-D</small></span><span class="track"><i style="width:3.5%"></i><b>3.5</b></span></div>
+          <div class="bar"><span class="lab">OpenVLA-OFT</span><span class="track"><i style="width:1.3%"></i><b>1.3</b></span></div>
+          <div class="bar"><span class="lab">Fast-WAM</span><span class="track"><i style="width:1.3%"></i><b>1.3</b></span></div>
+          <div class="bar"><span class="lab">PointACT <small>RGB-D</small></span><span class="track"><i style="width:0.4%"></i><b>0.4</b></span></div>
+        </div>
+
+        <div class="table-container">
+          <table class="table is-fullwidth is-hoverable results">
+            <caption>Success rate (%) by task family, and median errors on metric commands.</caption>
+            <thead>
+              <tr><th>Method</th><th>Metric</th><th>Semantic</th><th>Compose</th><th>All</th><th>Unseen</th><th><i>e<sub>t</sub></i> (cm) ↓</th><th><i>e<sub>R</sub></i> (°) ↓</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>π<sub>0.5</sub></td><td>1.1</td><td>10.0</td><td>3.3</td><td>4.4</td><td>0.6</td><td>6.00</td><td>24.4</td></tr>
+              <tr><td>OpenVLA-OFT</td><td>0.7</td><td>2.8</td><td>0.0</td><td>1.3</td><td>0.0</td><td>6.08</td><td>24.0</td></tr>
+              <tr><td>Fast-WAM</td><td>0.4</td><td>3.3</td><td>0.0</td><td>1.3</td><td>0.0</td><td>6.96</td><td>31.9</td></tr>
+              <tr><td>Cosmos Policy</td><td>3.0</td><td>39.4</td><td>16.7</td><td>17.4</td><td>7.2</td><td>6.00</td><td>21.2</td></tr>
+              <tr><td>PointACT</td><td>0.0</td><td>1.1</td><td>0.0</td><td>0.4</td><td>0.6</td><td>8.00</td><td>39.9</td></tr>
+              <tr><td>SpatialVLA</td><td>0.7</td><td>10.0</td><td>1.1</td><td>3.9</td><td>2.2</td><td>6.58</td><td>31.7</td></tr>
+              <tr><td>GeoVLA</td><td>0.7</td><td>8.3</td><td>2.2</td><td>3.5</td><td>1.7</td><td>7.99</td><td>38.9</td></tr>
+              <tr class="ours"><td>Metric-VLA (ours)</td><td>67.8</td><td>78.3</td><td>67.8</td><td>71.3</td><td>60.6</td><td>0.72</td><td>4.1</td></tr>
+              <tr class="ref"><td>Planner + exec., GT poses</td><td>31.5</td><td>50.0</td><td>38.9</td><td>38.9</td><td>39.4</td><td>1.61</td><td>11.0</td></tr>
+              <tr class="ref"><td>Metric-VLA, GT poses</td><td>75.2</td><td>87.8</td><td>83.3</td><td>80.7</td><td>64.4</td><td>0.66</td><td>1.0</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note">Gray rows receive ground-truth poses and serve as references. Unseen: 180 tasks on 10 objects absent from training.</p>
+
+        <h3 class="title is-4">ROP: real-robot test cases satisfied</h3>
+        <p class="sub">121 physical test cases on a Franka Research 3. Both policies are fine-tuned on the ROP training split.</p>
+        <div class="pairs" role="img" aria-label="ROP cases satisfied by task family, pi 0.5 versus Metric-VLA: translation 1 versus 22 of 30, rotation and joint 5 versus 16 of 24, spatial relations 20 versus 27 of 35, part orientation 0 versus 5 of 9, composed 3 versus 18 of 23.">
+          <div class="legend"><span class="sw base"></span><span>π<sub>0.5</sub></span><span class="sw ours"></span><span>Metric-VLA</span></div>
+          <div class="pair"><span class="lab">Translation <small>30 cases</small></span>
+            <span class="track"><i class="base" style="width:3.33%"></i><b>1</b></span>
+            <span class="track"><i class="ours" style="width:73.33%"></i><b>22</b></span></div>
+          <div class="pair"><span class="lab">Rotation &amp; joint <small>24 cases</small></span>
+            <span class="track"><i class="base" style="width:20.83%"></i><b>5</b></span>
+            <span class="track"><i class="ours" style="width:66.67%"></i><b>16</b></span></div>
+          <div class="pair"><span class="lab">Spatial relations <small>35 cases</small></span>
+            <span class="track"><i class="base" style="width:57.14%"></i><b>20</b></span>
+            <span class="track"><i class="ours" style="width:77.14%"></i><b>27</b></span></div>
+          <div class="pair"><span class="lab">Part orientation <small>9 cases</small></span>
+            <span class="track"><i class="base" style="width:0%"></i><b>0</b></span>
+            <span class="track"><i class="ours" style="width:55.56%"></i><b>5</b></span></div>
+          <div class="pair"><span class="lab">Composed <small>23 cases</small></span>
+            <span class="track"><i class="base" style="width:13.04%"></i><b>3</b></span>
+            <span class="track"><i class="ours" style="width:78.26%"></i><b>18</b></span></div>
+        </div>
+        <p class="note">Bar length is the share of cases in each family; labels are case counts. In total Metric-VLA satisfies 88 of 121 cases against 29 for π<sub>0.5</sub>, and 14 against 2 of the 20 cases on unseen objects.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="BibTeX">
+  <div class="container is-max-desktop content">
+    <h2 class="title">BibTeX</h2>
+    <pre><code>@article{li2026metricvla,
+  title   = {Metric-VLA: Closing the Loop Between 3D Object Pose and Action},
+  author  = {Li, Weihang and Huang, Junwen and Chalabi, Muayad and Feng, Yuan and
+             Li, Yuming and Ding, Junsheng and Tian, Yuan and Lin, Can and
+             Ilic, Slobodan and Busam, Benjamin},
+  journal = {arXiv preprint},
+  year    = {2026}
+}</code></pre>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container">
+    <div class="content has-text-centered">
+      <p>This website is licensed under a <a rel="license" href="http://creativecommons.org/licenses/by-sa/4.0/">Creative Commons Attribution-ShareAlike 4.0 International License</a>.</p>
+      <p>The layout follows the <a href="https://colin-de.github.io/GCE-Pose/">GCE-Pose</a> project page, itself based on the <a href="https://github.com/nerfies/nerfies.github.io">Nerfies</a> template.</p>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
