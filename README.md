@@ -3,6 +3,7 @@
 Static project page for *Metric-VLA: Closing the Loop Between 3D Object Pose and Action* (branch `web`).
 
 - `index.html`, `static/css/style.css`: the page; no build step and no external dependencies.
+- `static/pdf/Metric-VLA.pdf`: local build of the paper (tectonic, TeX Gyre Termes).
 - `static/images/`: figures rendered from the paper sources.
 - `static/videos/`: short muted clips cut from the supplementary video (motivation, residual walkthrough, simulation pipeline, four rollouts).
 
