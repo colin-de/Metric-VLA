@@ -90,3 +90,5 @@ video.clip { display: block; width: 100%; height: auto; border-radius: 8px; marg
 .affils .affil { margin: 0 .7em; }
 .hl-pose { color: #2f7fb3; }
 .hl-act { color: #3f8f4c; }
+.author-emails { margin-top: .35rem; }
+.author-emails code { background: none; color: #555; font-size: .9rem; padding: 0; }
