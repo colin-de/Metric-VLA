@@ -92,3 +92,6 @@ video.clip { display: block; width: 100%; height: auto; border-radius: 8px; marg
 .hl-act { color: #3f8f4c; }
 .author-emails { margin-top: .35rem; }
 .author-emails code { background: none; color: #555; font-size: .9rem; padding: 0; }
+.rollouts-top { padding-top: 0; padding-bottom: 1.5rem; }
+.rollouts-top .lead { font-size: 1.2rem; max-width: 900px; margin: 0 auto .4rem; color: #333; }
+.rollouts-top .sub { max-width: 900px; margin: 0 auto 1rem; }

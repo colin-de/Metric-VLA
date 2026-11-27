@@ -16,7 +16,7 @@
 
   <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro" rel="stylesheet">
   <link rel="stylesheet" href="static/css/bulma.min.css?v=2">
-  <link rel="stylesheet" href="static/css/style.css?v=6">
+  <link rel="stylesheet" href="static/css/style.css?v=7">
 </head>
 <body>
 
@@ -93,12 +93,39 @@
   </div>
 </section>
 
+<section class="section rollouts-top" id="rollouts">
+  <div class="container is-max-widescreen">
+    <p class="lead has-text-centered">
+      <b>Metric-VLA</b> closes the loop between 3D object pose and action: it turns an instruction into an object goal pose, conditions every action chunk on the object's current pose and the residual still to go, and re-tracks the object after each chunk.
+    </p>
+    <p class="sub has-text-centered">Closed-loop rollouts with predicted current and goal poses. The inset shows the remaining residual to the goal, updated after every action chunk.</p>
+    <div class="rollouts">
+          <figure>
+            <video autoplay muted loop playsinline preload="metadata" poster="static/videos/sim_remote_on_box.jpg"><source src="static/videos/sim_remote_on_box.mp4" type="video/mp4"></video>
+            <figcaption><span class="chip sim">LIBERO-Pose</span> <span class="chip sem">semantic</span> <i>“Place the remote control on top of the box.”</i></figcaption>
+          </figure>
+          <figure>
+            <video autoplay muted loop playsinline preload="metadata" poster="static/videos/sim_box_move_rotate.jpg"><source src="static/videos/sim_box_move_rotate.mp4" type="video/mp4"></video>
+            <figcaption><span class="chip sim">LIBERO-Pose</span> <span class="chip met">metric</span> translate and rotate the box, viewed from above</figcaption>
+          </figure>
+          <figure>
+            <video autoplay muted loop playsinline preload="metadata" poster="static/videos/rop_mug_between.jpg"><source src="static/videos/rop_mug_between.mp4" type="video/mp4"></video>
+            <figcaption><span class="chip real">ROP</span> <span class="chip sem">semantic</span> place the green mug between two objects (2× speed)</figcaption>
+          </figure>
+          <figure>
+            <video autoplay muted loop playsinline preload="metadata" poster="static/videos/rop_bottle_move_rotate.jpg"><source src="static/videos/rop_bottle_move_rotate.mp4" type="video/mp4"></video>
+            <figcaption><span class="chip real">ROP</span> <span class="chip met">metric</span> move the bottle forward and left, then rotate it clockwise (2× speed)</figcaption>
+          </figure>
+        </div>
+  </div>
+</section>
+
 <section class="hero teaser">
   <div class="container is-max-widescreen">
     <div class="hero-body">
       <img src="static/images/teaser.png" width="1941" height="879" class="paper-fig" alt="Overview: a standard VLA maps images and an instruction to actions with visual feedback only; Metric-VLA adds a semantic goal reasoner, pose tokens and an object tracker so the goal residual shrinks from 21.9 cm to 0 during execution. Three ROP examples show a semantic, a metric and a composed command.">
       <h2 class="subtitle has-text-centered">
-        <b>Metric-VLA</b> bridges 3D object pose with VLA action generation.
+        <b>Overview.</b>
         (1) A semantic goal reasoner maps language to an object goal pose.
         (2) Pose tokens condition the action expert on the current pose and the goal residual.
         (3) An object tracker updates both after each action chunk.
@@ -179,35 +206,6 @@
             (a) <b>LIBERO-Pose</b> extends LIBERO with 15k teacher demonstrations and 540 evaluation tasks on 30 objects (10 unseen), with commanded motions down to 1.5&nbsp;cm and 8°.
             (b) <b>ROP</b> (Robot Object Pose in Real World) provides 2,288 demonstrations and 121 test cases (20 on unseen objects) across 24 household objects with scanned digital twins on a Franka Research&nbsp;3; translucent overlays mark the initial object pose.
           </p>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="section" id="rollouts">
-  <div class="container is-max-desktop">
-    <div class="columns is-centered has-text-centered">
-      <div class="column">
-        <h2 class="title is-3">Closed-Loop Rollouts</h2>
-        <p class="sub">Metric-VLA with predicted current and goal poses. The inset shows the remaining residual to the goal, updated after every action chunk.</p>
-        <div class="rollouts">
-          <figure>
-            <video autoplay muted loop playsinline preload="metadata" poster="static/videos/sim_remote_on_box.jpg"><source src="static/videos/sim_remote_on_box.mp4" type="video/mp4"></video>
-            <figcaption><span class="chip sim">LIBERO-Pose</span> <span class="chip sem">semantic</span> <i>“Place the remote control on top of the box.”</i></figcaption>
-          </figure>
-          <figure>
-            <video autoplay muted loop playsinline preload="metadata" poster="static/videos/sim_box_move_rotate.jpg"><source src="static/videos/sim_box_move_rotate.mp4" type="video/mp4"></video>
-            <figcaption><span class="chip sim">LIBERO-Pose</span> <span class="chip met">metric</span> translate and rotate the box, viewed from above</figcaption>
-          </figure>
-          <figure>
-            <video autoplay muted loop playsinline preload="metadata" poster="static/videos/rop_mug_between.jpg"><source src="static/videos/rop_mug_between.mp4" type="video/mp4"></video>
-            <figcaption><span class="chip real">ROP</span> <span class="chip sem">semantic</span> place the green mug between two objects (2× speed)</figcaption>
-          </figure>
-          <figure>
-            <video autoplay muted loop playsinline preload="metadata" poster="static/videos/rop_bottle_move_rotate.jpg"><source src="static/videos/rop_bottle_move_rotate.mp4" type="video/mp4"></video>
-            <figcaption><span class="chip real">ROP</span> <span class="chip met">metric</span> move the bottle forward and left, then rotate it clockwise (2× speed)</figcaption>
-          </figure>
         </div>
       </div>
     </div>
