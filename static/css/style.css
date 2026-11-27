@@ -84,6 +84,8 @@ video.clip { display: block; width: 100%; height: auto; border-radius: 8px; marg
 .affil-logo.lg-mcml { height: .5em; vertical-align: .08em; }
 .affil-logo.lg-meta { height: .7em; vertical-align: -.02em; }
 .affil-logo.lg-siemens { height: .58em; vertical-align: .04em; }
+.affil-logo.lg-savorcode { height: .75em; vertical-align: -.08em; }
+.affils .corr { font-size: .85rem; color: #6b6b6b; }
 .affils { font-size: 1.1rem !important; margin-top: .2rem; }
 .affils .affil { margin: 0 .7em; }
 .hl-pose { color: #2f7fb3; }
