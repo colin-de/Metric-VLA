@@ -10,6 +10,8 @@
 
 [![arXiv](https://img.shields.io/badge/arXiv-2611.37830-b31b1b.svg)](https://arxiv.org/abs/2611.37830)
 [![Project Page](https://img.shields.io/badge/Project-Page-2b6cb0.svg)](https://colin-de.github.io/Metric-VLA/)
+[![LIBERO-Pose](https://img.shields.io/badge/%F0%9F%A4%97%20Dataset-LIBERO--Pose-ffcc4d.svg)](https://huggingface.co/datasets/colin1842/LIBERO-Pose)
+[![ROP](https://img.shields.io/badge/%F0%9F%A4%97%20Dataset-ROP-ffcc4d.svg)](https://huggingface.co/datasets/colin1842/ROP)
 [![Code](https://img.shields.io/badge/Code-coming%20soon-lightgrey.svg)](#code-and-models)
 
 <img src="assets/teaser.png" width="100%" alt="Metric-VLA teaser">
@@ -48,9 +50,38 @@ We evaluate metric instructions, spatial relations, and their compositions using
 | LIBERO-Pose (simulation, 540 tasks) | 17.4% (Cosmos Policy, strongest of seven learned baselines) | **71.3%** |
 | ROP (real Franka, 121 test cases) | 24.0% (π<sub>0.5</sub>) | **72.7%** |
 
+## Datasets
+
+Both datasets are in LeRobot v2.1 format. Every frame has two RGB views, the robot state, the action, the 6D pose of the commanded object and the goal pose of the episode.
+
+| | [LIBERO-Pose](https://huggingface.co/datasets/colin1842/LIBERO-Pose) | [ROP](https://huggingface.co/datasets/colin1842/ROP) |
+| --- | --- | --- |
+| Domain | simulation, Franka Panda | real robot, Franka FR3 |
+| Demonstrations | 15,577 episodes, 7.6 M frames, 20 Hz | 2,288 training and 67 held-out-object episodes, 590 K frames, 10 Hz |
+| Task types | 12: metric, semantic, compose | 8: metric, semantic, compose |
+| Test set | 540 tasks with initial scenes and scoring script | 121 test cases |
+| Also included | first-frame depth, 161 object meshes, 90 MuJoCo test scenes | camera calibration, external wrench |
+| Download size | 417 GB | 69 GB |
+
+```python
+from lerobot.common.datasets.lerobot_dataset import LeRobotDataset  # LeRobot v2.1, as used by openpi
+
+ds = LeRobotDataset("colin1842/ROP", delta_timestamps={"action": [i / 10 for i in range(50)]})
+T_base_object = ds[0]["observation.object_pose"].reshape(4, 4)  # current pose of the commanded object
+T_base_goal = ds[0]["goal_pose"].reshape(4, 4)                  # goal pose of the episode
+```
+
+To fetch only the LIBERO-Pose test set and its assets:
+
+```bash
+huggingface-cli download colin1842/LIBERO-Pose --repo-type dataset --include "eval/*" "assets/*" --local-dir LIBERO-Pose
+```
+
+The dataset cards describe all columns, coordinate frames and the success criterion.
+
 ## Code and Models
 
-Code, model weights, and the LIBERO-Pose / ROP benchmarks will be released here. Watch this repository for updates.
+Code and model weights will be released here. Watch this repository for updates.
 
 ## Citation
 
@@ -64,3 +95,9 @@ Code, model weights, and the LIBERO-Pose / ROP benchmarks will be released here.
   year    = {2026}
 }
 ```
+
+If you use the datasets, please also cite HouseCat6D and, for ROP, the TRICKY 2025 HouseCat6D challenge (ICCV 2025 Workshops), the sources of the object meshes. The dataset cards have the BibTeX entries.
+
+## License
+
+The datasets are released under CC BY 4.0. Files taken from robosuite and LIBERO keep their MIT licenses.
