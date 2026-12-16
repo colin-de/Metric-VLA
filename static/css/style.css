@@ -95,3 +95,8 @@ video.clip { display: block; width: 100%; height: auto; border-radius: 8px; marg
 .rollouts-top { padding-top: 0; padding-bottom: 1.5rem; }
 .rollouts-top .lead { font-size: 1.2rem; max-width: 900px; margin: 0 auto .4rem; color: #333; }
 .rollouts-top .sub { max-width: 900px; margin: 0 auto 1rem; }
+.button:not(.is-disabled) .icon.hf { filter: none; opacity: 1; }
+table.results.datasets { table-layout: fixed; }
+table.results.datasets th, table.results.datasets td { text-align: left; white-space: normal; }
+table.results.datasets th:first-child, table.results.datasets td:first-child { width: 22%; color: var(--ink-2); }
+@media (max-width: 768px) { table.results.datasets { font-size: .8rem; } table.results.datasets th, table.results.datasets td { padding-left: .35em; padding-right: .35em; } }

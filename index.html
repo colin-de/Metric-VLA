@@ -16,7 +16,7 @@
 
   <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro" rel="stylesheet">
   <link rel="stylesheet" href="static/css/bulma.min.css?v=2">
-  <link rel="stylesheet" href="static/css/style.css?v=7">
+  <link rel="stylesheet" href="static/css/style.css?v=8">
 </head>
 <body>
 
@@ -67,6 +67,18 @@
                 <a href="https://github.com/colin-de/Metric-VLA" target="_blank" rel="noopener" class="button is-normal is-rounded is-dark">
                   <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5 M16 7l5 5-5 5 M13.5 4l-3 16"/></svg></span>
                   <span>Code</span>
+                </a>
+              </span>
+              <span class="link-block">
+                <a href="https://huggingface.co/datasets/colin1842/LIBERO-Pose" target="_blank" rel="noopener" class="button is-normal is-rounded is-dark">
+                  <span class="icon hf" aria-hidden="true">🤗</span>
+                  <span>LIBERO-Pose</span>
+                </a>
+              </span>
+              <span class="link-block">
+                <a href="https://huggingface.co/datasets/colin1842/ROP" target="_blank" rel="noopener" class="button is-normal is-rounded is-dark">
+                  <span class="icon hf" aria-hidden="true">🤗</span>
+                  <span>ROP</span>
                 </a>
               </span>
               <!-- TODO: link the Hugging Face weights once released, and drop the "is-disabled" class. -->
@@ -204,6 +216,32 @@
             (b) <b>ROP</b> (Robot Object Pose in Real World) provides 2,288 demonstrations and 121 test cases (20 on unseen objects) across 24 household objects with scanned digital twins on a Franka Research&nbsp;3; translucent overlays mark the initial object pose.
           </p>
         </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="datasets">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered has-text-centered">
+      <div class="column">
+        <h2 class="title is-3">Datasets</h2>
+        <p class="sub">Both datasets are on Hugging Face in LeRobot v2.1 format under CC BY 4.0. Every frame has two RGB views, the robot state, the action, the 6D pose of the commanded object and the goal pose of the episode.</p>
+        <div class="table-container">
+          <table class="table is-fullwidth results datasets">
+            <thead>
+              <tr><th></th><th><a href="https://huggingface.co/datasets/colin1842/LIBERO-Pose" target="_blank" rel="noopener">🤗 LIBERO&#8209;Pose</a></th><th><a href="https://huggingface.co/datasets/colin1842/ROP" target="_blank" rel="noopener">🤗 ROP</a></th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Domain</td><td>simulation, Franka Panda</td><td>real robot, Franka Research 3</td></tr>
+              <tr><td>Training</td><td>15,577 demonstrations, 7.6&nbsp;M frames, 20 Hz</td><td>2,288 demonstrations, plus 67 on held-out objects, 590&nbsp;K frames, 10 Hz</td></tr>
+              <tr><td>Test set</td><td>540 tasks with initial scenes and scoring script</td><td>121 test cases</td></tr>
+              <tr><td>Extras</td><td>first-frame depth, 161 object meshes, 90 MuJoCo test scenes</td><td>camera calibration, external wrench</td></tr>
+              <tr><td>Size</td><td>417 GB</td><td>69 GB</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note">Loading examples are in the <a href="https://github.com/colin-de/Metric-VLA#datasets" target="_blank" rel="noopener">GitHub README</a>; the dataset cards describe all columns and coordinate frames.</p>
       </div>
     </div>
   </div>
