@@ -14,9 +14,12 @@
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary_large_image">
 
+  <link rel="icon" href="data:,">
   <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro" rel="stylesheet">
   <link rel="stylesheet" href="static/css/bulma.min.css?v=2">
-  <link rel="stylesheet" href="static/css/style.css?v=8">
+  <link rel="stylesheet" href="static/css/style.css?v=9">
+  <script type="importmap">{"imports":{"three":"./static/vendor/three/three.module.min.js","three/addons/":"./static/vendor/three/"}}</script>
+  <script type="module" src="static/js/viewer3d.js?v=1"></script>
 </head>
 <body>
 
@@ -102,11 +105,18 @@
   </div>
 </section>
 
-<section class="section rollouts-top" id="rollouts">
+<section class="section viewer-sec" id="demo">
   <div class="container is-max-widescreen">
     <p class="lead has-text-centered">
       <b>Metric-VLA</b> closes the loop between 3D object pose and action: it turns an instruction into an object goal pose, conditions every action chunk on the object's current pose and the residual still to go, and re-tracks the object after each chunk.
     </p>
+    <div id="viewer3d"><noscript><p class="v3-fail">The interactive viewer needs JavaScript. Recorded videos follow below.</p></noscript></div>
+    <p class="viewer-hint">Drag to orbit. Ctrl + scroll or pinch to zoom. Click a faint goal to run its instruction. Grid spacing is 10 cm.</p>
+  </div>
+</section>
+
+<section class="section rollouts-top" id="rollouts">
+  <div class="container is-max-widescreen">
     <p class="sub has-text-centered">Closed-loop rollouts with predicted current and goal poses. The inset shows the remaining residual to the goal, updated after every action chunk.</p>
     <div class="rollouts">
           <figure>
@@ -332,7 +342,7 @@
   <div class="container">
     <div class="content has-text-centered">
       <p>This website is licensed under a <a rel="license" href="http://creativecommons.org/licenses/by-sa/4.0/">Creative Commons Attribution-ShareAlike 4.0 International License</a>.</p>
-      <p>The layout follows the <a href="https://colin-de.github.io/GCE-Pose/">GCE-Pose</a> project page, itself based on the <a href="https://github.com/nerfies/nerfies.github.io">Nerfies</a> template.</p>
+      <p>The layout follows the <a href="https://colin-de.github.io/GCE-Pose/">GCE-Pose</a> project page, itself based on the <a href="https://github.com/nerfies/nerfies.github.io">Nerfies</a> template. The 3D viewer uses <a href="https://threejs.org/">three.js</a>, robot meshes from <a href="https://github.com/ARISE-Initiative/robosuite">robosuite</a> and object scans from <a href="https://sites.google.com/view/housecat6d">HouseCat6D</a>.</p>
     </div>
   </div>
 </footer>
