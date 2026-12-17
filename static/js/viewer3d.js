@@ -18,16 +18,19 @@ const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls)
 const gltf = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), tex = new THREE.TextureLoader();
 const cache = new Map();
 const once = (k, f) => { if (!cache.has(k)) cache.set(k, f().catch(e => { cache.delete(k); throw e; })); return cache.get(k); };
-const loadGLB = n => once('g' + n, () => gltf.loadAsync(`${BASE}mesh/${n}.glb`).then(g => g.scene));
-const loadBin = p => once('b' + p, () => fetch(BASE + p).then(r => { if (!r.ok) throw new Error(p + ' ' + r.status); return r.arrayBuffer(); }));
+// static hosting sometimes answers a single request with a 5xx: try again before giving up
+const retry = async (f, n = 3) => { for (let k = 0; ; k++) try { return await f(); } catch (e) { if (k >= n) throw e; await new Promise(r => setTimeout(r, 400 * 2 ** k)); } };
+const loadGLB = n => once('g' + n, () => retry(() => gltf.loadAsync(`${BASE}mesh/${n}.glb`)).then(g => g.scene));
+const loadBin = p => once('b' + p, () => retry(() => fetch(BASE + p).then(r => { if (!r.ok) throw new Error(p + ' ' + r.status); return r.arrayBuffer(); })));
 
 /* ---------- objects ---------- */
 async function loadObject(name) {
   return once('o' + name, async () => {
-    const src = await loadGLB(name), textured = !/fork/.test(name);
+    const src = await loadGLB(name), glass = /^glass/.test(name), textured = !glass && !/fork|spoon/.test(name);
     const mat = new THREE.MeshStandardMaterial({ roughness: textured ? .62 : .32, metalness: textured ? 0 : .75, color: textured ? 0xffffff : 0xc4c9d0 });
+    if (glass) { mat.metalness = 0; mat.roughness = .08; mat.color.set(0xdcebf2); mat.transparent = true; mat.opacity = .5; mat.side = THREE.DoubleSide; mat.envMapIntensity = 1.6; } // the scan has no texture
     if (textured) {
-      const t = await tex.loadAsync(`${BASE}mesh/${name}.webp`);
+      const t = await retry(() => tex.loadAsync(`${BASE}mesh/${name}.webp`));
       t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; mat.map = t;
     }
     const box = new THREE.Box3().setFromObject(src);
@@ -302,8 +305,10 @@ class Viewer {
       let c = -1; this.info.chunks.forEach((k, i) => { if (k.t <= this.t + .05) c = i; }); if (c !== this.chunkShown) { this.chunkShown = c; this.act.geometry.dispose(); const pts = d.act.subarray(c * 150, c * 150 + 150); this.act.geometry = c < 0 ? new THREE.BufferGeometry() : this.tube(pts, 50, .0026); }
     }
     const S = this.show, o = this.obj[0], g = this.goal, dist = o.position.distanceTo(g.p), ang = o.quaternion.angleTo(g.q);
-    this.ghost.visible = S.goal; this.axes.visible = S.arrow; this.act.visible = this.mode === 'rop' && S.act; // all six goals are shown until the object starts to move, or for as long as the option is on
-    if (this.all) { this.all.visible = S.all || (S.goal && !this.compare && this.t < this.tMove - .4); this.all.children.forEach(c => { c.visible = c.userData.k !== this.sel.sim[1]; }); }
+    // the ghost thins out as the object reaches it, so the settled object keeps its own look
+    const near = Math.min(1, Math.max(dist / .05, this.rot ? ang / .5 : 0, this.compare ? .6 : 0)); this.ghost.traverse(m => { if (m.isMesh) m.material.uniforms.o.value = .9 * (.12 + .88 * near); });
+    this.ghost.visible = S.goal; this.axes.visible = S.arrow; this.act.visible = this.mode === 'rop' && S.act;
+    if (this.all) { this.all.visible = S.all; this.all.children.forEach(c => { c.visible = c.userData.k !== this.sel.sim[1]; }); }
     // residual: arrow for the remaining translation, arc for the remaining rotation
     const dir = g.p.clone().sub(o.position); this.arrow.visible = S.arrow && dist > .018;
     if (dist > 1e-4) { this.arrow.position.copy(o.position); this.arrow.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize()); const h = Math.min(1, dist / .05); this.head.scale.setScalar(h); this.head.position.y = dist; this.shaft.scale.set(1, Math.max(dist - .024 * h, .001), 1); }
@@ -375,7 +380,7 @@ class Viewer {
 
   /* ---- panels ---- */
   sceneUI() {
-    const short = { 'bottle-baby_cleansing_water': 'bottle', 'shoe-magenta_holes_right': 'shoe', 'remote-tv_white_quelle': 'remote', 'box-wasabi': 'box', 'teapot-white_rectangle_sprout': 'teapot', 'cutlery-fork_1': 'fork' };
+    const short = { 'shoe-magenta_holes_right': 'shoe', 'can-cheakpeas': 'can', 'remote-tv_white_quelle': 'remote', 'glass-small_4': 'glass', 'cutlery-spoon_1': 'spoon' };
     const sim = this.mode === 'sim', list = sim ? this.meta.tasks : this.man.rop.runs; this.ui.scenes.hidden = !sim;
     this.ui.scenes.replaceChildren(...this.man.sim.map((x, i) => { const b = el('button', '', short[x.objects[0]] + (x.unseen ? ' <small>unseen</small>' : '')); b.type = 'button'; b.setAttribute('aria-pressed', i === this.sel.sim[0]); b.onclick = () => { this.tour = false; this.sel.sim[1] = 0; this.setScene(i); }; return b; }));
     this.ui.ins.replaceChildren(...list.map((t, k) => { const g = GROUP[sim ? t.group : FAM[t.family]], b = el('button', '', `<span class="v3-tags"><span class="chip ${g[0]}">${g[1]}</span>${!sim && t.unseen ? '<small>unseen object</small>' : ''}</span><span></span>`); b.type = 'button'; b.lastChild.textContent = sim ? t.text : cap(t.text); b.setAttribute('aria-pressed', k === this.sel[this.mode][sim ? 1 : 0]); b.onclick = () => { this.tour = false; sim ? this.select(k) : this.setScene(k); }; return b; }));
@@ -386,7 +391,7 @@ class Viewer {
       const b = l.children[this.sel.rop[0]]; l.scrollTop = b.offsetTop - (l.clientHeight - b.offsetHeight) / 2;
     }
     this.ui.note.innerHTML = this.mode === 'sim'
-      ? 'Recorded closed-loop evaluation rollouts: one initial scene, six instructions. These six scenes are ones where Metric-VLA completes all six instructions; over all 540 test tasks it succeeds on 71.3% and π<sub>0.5</sub> on 4.4%. Both policies start from the same state. The curve is the distance between the object and Metric-VLA’s predicted goal; the axes mark the tracked pose fed to the policy.'
+      ? 'Recorded closed-loop evaluation rollouts: one initial scene, six instructions. The red ghost is the goal of the current instruction; “All six goals” adds the other five. These five scenes were picked because Metric-VLA completes all six instructions and sets the object down cleanly; over all 540 test tasks it succeeds on 71.3% and π<sub>0.5</sub> on 4.4%. Both policies start from the same state. The curve is the distance between the object and Metric-VLA’s predicted goal; the axes mark the tracked pose fed to the policy.'
       : 'Recorded real-robot rollouts. These fifteen are successful cases; over all 121 test cases Metric-VLA satisfies 88 and π<sub>0.5</sub> 29. Gripper motion, action chunks (green) and goal poses come from the robot logs, the tabletop from the external RGB-D camera. Objects are scanned models placed at the measured start and end poses. While held, they follow the gripper; arm joints are solved from the recorded gripper pose. Dots on the curve are the residuals the policy read at each action chunk.'
         + (this.man.rop.runs[this.sel.rop[0]].recon ? ' <b>This run:</b> the object was never manipulated in the training demonstrations. It was recorded with an earlier checkpoint and a goal computed from the instruction by rule, before gripper poses were logged; the path shown joins the robot states at each chunk with the commanded actions, which on logged runs lies within about 5 mm (median) of the measured path.' : '');
   }
@@ -429,7 +434,7 @@ const fail = m => { root.innerHTML = `<p class="v3-fail">${m} The recorded video
 const io = new IntersectionObserver(async e => {
   if (!e.some(x => x.isIntersecting)) return; io.disconnect();
   try {
-    const man = await fetch(BASE + 'manifest.json?v=4').then(r => r.json()); await MeshoptDecoder.ready;
+    const man = await fetch(BASE + 'manifest.json?v=5').then(r => r.json()); await MeshoptDecoder.ready;
     const v = window.__v3 = new Viewer(root, man); document.addEventListener('visibilitychange', () => v.loop());
     const h = new URLSearchParams(location.search).get('demo'); await v.setMode(h === 'rop' ? 'rop' : 'sim');
   } catch (err) { console.error(err); fail('The 3D viewer needs WebGL 2, which is not available in this browser.'); }
