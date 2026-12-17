@@ -7,12 +7,13 @@
   <meta name="description" content="Interactive slides for Metric-VLA, with live 3D rollouts, step-by-step animations and explorable results.">
   <meta property="og:title" content="Metric-VLA: interactive slides">
   <meta property="og:image" content="https://colin-de.github.io/Metric-VLA/static/images/teaser.png">
+  <script>try { if (localStorage.getItem("metric-vla-slides-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch (_) {}</script>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="../static/css/style.css?v=12">
-  <link rel="stylesheet" href="deck.css?v=2">
+  <link rel="stylesheet" href="deck.css?v=3">
   <script type="importmap">{"imports":{"three":"../static/vendor/three/three.module.min.js","three/addons/":"../static/vendor/three/"}}</script>
   <script type="module" src="../static/js/viewer3d.js?v=7"></script>
-  <script type="module" src="deck.js?v=1"></script>
+  <script type="module" src="deck.js?v=2"></script>
 </head>
 <body>
 <main class="deck" aria-label="Slides">
@@ -30,7 +31,7 @@
 </section>
 
 <section class="slide s-video" data-name="Why metric instructions are hard" data-part="Motivation" data-cues="3.6,5.9,9.1,15.1,21.9">
-  <video data-src="media/motivation.mp4" poster="media/motivation.jpg" muted playsinline></video>
+  <video data-dark data-src="media/motivation.mp4" poster="media/motivation.jpg" muted playsinline></video>
   <aside class="notes">“Move the bottle 10 cm to the right.” || To follow this, the policy has to know how far the bottle has already moved. || And how much motion remains. In current VLAs both are implicit. || Pose estimation and policy learning have been developed apart. || Metric-VLA joins them: the pose gives the policy a residual. || And each action changes the pose, so the loop closes.</aside>
 </section>
 
@@ -41,13 +42,13 @@
 </section>
 
 <section class="slide s-video" data-name="Goal pose and residual" data-part="Method" data-cues="2.5,4.0,6.2,13.9">
-  <video data-src="media/residual.mp4" poster="media/residual.jpg" muted playsinline></video>
+  <video data-dark data-src="media/residual.mp4" poster="media/residual.jpg" muted playsinline></video>
   <aside class="notes">A real scene: place the green cup 5 cm to the left of the Dettol bottle. || This is the current pose of the cup. || The instruction defines its goal pose. || The residual is the pose change that remains, 21.9 cm here. || While the robot moves, part of it has been executed, and 15.0 cm remain at this moment. || At the goal the residual is zero.</aside>
 </section>
 
 <section class="slide" data-name="Method overview" data-part="Method" data-steps="4" data-method>
   <h2>Metric-VLA: from an instruction to a closed pose loop</h2>
-  <div class="s-method"><img src="media/method.webp" width="4112" height="1206" alt="Method overview: semantic goal reasoning, object pose tokens, and pose-conditioned action generation."><i></i><i></i><i></i></div>
+  <div class="s-method"><img data-dark src="media/method.webp" width="4112" height="1206" alt="Method overview: semantic goal reasoning, object pose tokens, and pose-conditioned action generation."><i></i><i></i><i></i></div>
   <div class="s-cap">
     <p>Three parts, connected by the 6D pose of the commanded object.</p>
     <p><b class="c-goal">Semantic goal reasoning.</b> Once per command, the reasoner finds the object and the references, and composes the goal pose from geometric primitives, so the numbers in the command are never regressed.</p>
@@ -64,7 +65,7 @@
 </section>
 
 <section class="slide s-video" data-name="LIBERO-Pose benchmark" data-part="Benchmarks" data-cues="5.3">
-  <video data-src="media/libero.mp4" poster="media/libero.jpg" muted playsinline></video>
+  <video data-dark data-src="media/libero.mp4" poster="media/libero.jpg" muted playsinline></video>
   <aside class="notes">Standard suites check whether a task is complete. LIBERO-Pose scores the final object pose against the commanded one. || Commands range from 1 to 25 cm and 5 to 120 degrees, in three families with 12 task types. The test set has 540 tasks on 30 objects, 10 of them unseen.</aside>
 </section>
 
@@ -76,7 +77,7 @@
 </section>
 
 <section class="slide s-video" data-name="ROP benchmark" data-part="Benchmarks" data-cues="10.4">
-  <video data-src="media/rop.mp4" poster="media/rop.jpg" muted playsinline></video>
+  <video data-dark data-src="media/rop.mp4" poster="media/rop.jpg" muted playsinline></video>
   <aside class="notes">ROP, Robot Object Pose in Real World, brings 8 of the 12 task types to a Franka Research 3. || 121 test cases, 20 of them on unseen objects, scored on the final object pose.</aside>
 </section>
 
@@ -159,6 +160,7 @@
   <button type="button" data-do="menu" class="s-num" aria-label="All slides"></button>
   <button type="button" data-do="next" aria-label="Next step">›</button>
   <button type="button" data-do="notes" aria-label="Speaker view">Notes</button>
+  <button type="button" data-do="theme" aria-label="Switch between light and dark theme"></button>
   <button type="button" data-do="full" aria-label="Full screen">Full screen</button>
 </nav>
 <div class="s-prog" aria-hidden="true"><i></i></div>

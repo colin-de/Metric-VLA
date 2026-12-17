@@ -1,7 +1,7 @@
 // Interactive slides: steps, synced clips, explorable figures, and the shared 3D viewer.
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
-const svg = (t, a) => { const e = document.createElementNS('http://www.w3.org/2000/svg', t); for (const k in a) e.setAttribute(k, a[k]); return e; };
+const svg = (t, a) => { const e = document.createElementNS('http://www.w3.org/2000/svg', t); for (const k in a) String(a[k]).startsWith('var(') ? e.style.setProperty(k, a[k]) : e.setAttribute(k, a[k]); return e; };
 const slides = $$('.slide'), reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let cur = -1, step = 0, popup = null; const t0 = Date.now();
 
@@ -51,13 +51,13 @@ const DIR = { 'to the right': [1, 0], 'to the left': [-1, 0], 'farther from you'
 class Toy {
   constructor(box, kind) {
     this.kind = kind; this.cm = 10; this.dir = 'to the right'; this.pose = false; this.start = [0, 0]; this.p = [0, 0]; const see = kind === 'see';
-    const S = this.svg = svg('svg', { viewBox: '-30 -19 60 38', role: 'img', 'aria-label': 'Table seen from above, with a bottle that can be dragged' }), g = svg('g', { stroke: '#dfe2e9', 'stroke-width': .08 });
-    S.append(svg('rect', { x: -30, y: -19, width: 60, height: 38, rx: 1, fill: '#fff' }));
+    const S = this.svg = svg('svg', { viewBox: '-30 -19 60 38', role: 'img', 'aria-label': 'Table seen from above, with a bottle that can be dragged' }), g = svg('g', { stroke: 'var(--grid)', 'stroke-width': .08 });
+    S.append(svg('rect', { x: -30, y: -19, width: 60, height: 38, rx: 1, fill: 'var(--board)' }));
     for (let x = -25; x < 30; x += 5) g.append(svg('line', { x1: x, x2: x, y1: -19, y2: 19 })); for (let y = -15; y < 19; y += 5) g.append(svg('line', { x1: -30, x2: 30, y1: y, y2: y })); S.append(g);
-    const k = svg('g', { stroke: '#666a78', 'stroke-width': .15, fill: '#666a78' }); k.append(svg('path', { d: 'M-28 16.6h5M-28 16.1v1M-23 16.1v1', fill: 'none' })); const kt = svg('text', { x: -25.5, y: 15.7, 'font-size': 1.25, 'text-anchor': 'middle', stroke: 'none' }); kt.textContent = '5 cm'; const ob = svg('text', { x: 28.6, y: 17.6, 'font-size': 1.25, 'text-anchor': 'end', stroke: 'none' }); ob.textContent = 'you stand on this side ↓'; k.append(kt, ob); S.append(k);
-    const D = svg('defs', {}); for (const [id, c] of [['r', '#2c6fa6'], ['m', '#8a5aa5'], ['x', '#8b909c']]) { const m = svg('marker', { id: `ah-${kind}-${id}`, viewBox: '0 0 10 10', refX: 8.5, refY: 5, markerWidth: 4.2, markerHeight: 4.2, orient: 'auto-start-reverse' }); m.append(svg('path', { d: 'M0 0L10 5L0 10z', fill: c })); D.append(m); } S.append(D);
-    this.ghost = svg('circle', { r: 2.6, fill: 'none', stroke: '#8b909c', 'stroke-width': .2, 'stroke-dasharray': '.6 .5' }); this.goal = svg('g', {}); this.goal.append(svg('circle', { r: 2.6, fill: 'rgba(201,87,63,.16)', stroke: '#c9573f', 'stroke-width': .28, 'stroke-dasharray': '.9 .5' })); const gt = svg('text', { y: 4.4, 'font-size': 1.5, 'text-anchor': 'middle', fill: '#c9573f' }); gt.textContent = 'goal'; this.goal.append(gt);
-    this.mov = svg('line', { stroke: '#8a5aa5', 'stroke-width': .42, 'marker-end': `url(#ah-${kind}-m)` }); this.res = svg('line', { stroke: '#2c6fa6', 'stroke-width': .55, 'marker-end': `url(#ah-${kind}-r)` }); this.end = svg('circle', { r: 2.6, fill: 'none', stroke: '#2c6fa6', 'stroke-width': .2, 'stroke-dasharray': '.5 .4' });
+    const k = svg('g', { stroke: 'var(--dim)', 'stroke-width': .15, fill: 'var(--dim)' }); k.append(svg('path', { d: 'M-28 16.6h5M-28 16.1v1M-23 16.1v1', fill: 'none' })); const kt = svg('text', { x: -25.5, y: 15.7, 'font-size': 1.25, 'text-anchor': 'middle', stroke: 'none' }); kt.textContent = '5 cm'; const ob = svg('text', { x: 28.6, y: 17.6, 'font-size': 1.25, 'text-anchor': 'end', stroke: 'none' }); ob.textContent = 'you stand on this side ↓'; k.append(kt, ob); S.append(k);
+    const D = svg('defs', {}); for (const [id, c] of [['r', 'var(--res)'], ['m', 'var(--mov)']]) { const m = svg('marker', { id: `ah-${kind}-${id}`, viewBox: '0 0 10 10', refX: 8.5, refY: 5, markerWidth: 4.2, markerHeight: 4.2, orient: 'auto-start-reverse' }); m.append(svg('path', { d: 'M0 0L10 5L0 10z', fill: c })); D.append(m); } S.append(D);
+    this.ghost = svg('circle', { r: 2.6, fill: 'none', stroke: 'var(--ghost)', 'stroke-width': .2, 'stroke-dasharray': '.6 .5' }); this.goal = svg('g', {}); this.goal.append(svg('circle', { r: 2.6, fill: 'rgba(201,87,63,.16)', stroke: 'var(--goal)', 'stroke-width': .28, 'stroke-dasharray': '.9 .5' })); const gt = svg('text', { y: 4.4, 'font-size': 1.5, 'text-anchor': 'middle', fill: 'var(--goal)' }); gt.textContent = 'goal'; this.goal.append(gt);
+    this.mov = svg('line', { stroke: 'var(--mov)', 'stroke-width': .42, 'marker-end': `url(#ah-${kind}-m)` }); this.res = svg('line', { stroke: 'var(--res)', 'stroke-width': .55, 'marker-end': `url(#ah-${kind}-r)` }); this.end = svg('circle', { r: 2.6, fill: 'none', stroke: 'var(--res)', 'stroke-width': .2, 'stroke-dasharray': '.5 .4' });
     const o = this.obj = svg('g', { class: 't-obj', tabindex: 0, role: 'button', 'aria-label': 'Bottle. Drag it, or move it with W A S D.' }); o.append(svg('circle', { r: 4.6, fill: 'transparent' }), svg('circle', { class: 't-ring', r: 2.6, fill: '#5f9ea0', stroke: '#3f7678', 'stroke-width': .3 }), svg('circle', { r: 1.25, fill: '#f3f5f7', stroke: '#b9c3c8', 'stroke-width': .15 }));
     S.append(this.ghost, this.goal, this.end, o, this.mov, this.res); this.mov.style.pointerEvents = this.res.style.pointerEvents = this.end.style.pointerEvents = 'none';
     const ui = el('div', 't-ui', see ? `<p class="t-cmd">“Move the bottle <b class="c-res n"></b> <span class="d"></span>.”</p><label class="t-range"><input type="range" min="1" max="25" value="10" aria-label="Distance in cm"><span>1 to 25 cm</span></label><div class="t-dirs" role="group" aria-label="Direction">${Object.keys(DIR).map(d => `<button type="button">${d}</button>`).join('')}</div><br><div class="t-modes"></div><dl class="t-read"><dt>moved</dt><dd class="c-mov mv"></dd><dt>remains</dt><dd class="c-res rm"></dd></dl><p class="t-say"></p><button type="button" class="t-play">Run to the goal</button>`
@@ -100,8 +100,9 @@ const cues = s => s.dataset.cues ? s.dataset.cues.split(',').map(Number) : null,
 let watch = 0;
 // Clips are held in memory, so stepping back works on any server, also one without range requests.
 const fetchClip = async v => {
-  if (v.asked || !v.dataset.src) return; v.asked = true;
-  try { const r = await fetch(v.dataset.src); if (!r.ok) throw 0; v.src = URL.createObjectURL(await r.blob()); } catch { v.src = v.dataset.src; }
+  const u = v.dataset.src; if (!u || v.asked === u) return; v.asked = u; const B = v.blobs ||= {};
+  try { if (!B[u]) { const r = await fetch(u); if (!r.ok) throw 0; B[u] = URL.createObjectURL(await r.blob()); } } catch { B[u] = u; }
+  if (v.dataset.src === u) v.src = B[u]; // the theme may have changed while loading
 };
 const clip = (s, k, from) => { // play until cue k, starting at cue `from` (null: stay paused at cue k)
   const v = $('video', s), c = cues(s), end = k < c.length ? c[k] : Infinity, id = ++watch, stop = () => { v.pause(); if (Math.abs(v.currentTime - end) > .04) v.currentTime = end; };
@@ -120,6 +121,19 @@ const viewer = async s => {
   while (!window.__v3) { if (slides[cur] !== s || $('.v3-fail', root)) return; await new Promise(r => setTimeout(r, 80)); }
   const v = window.__v3; v.tour = false; if (v.mode !== m || !v.d) { if (m === 'rop') v.sel.rop = [PRE.rop, 0]; await v.setMode(m); } if (slides[cur] !== s) { v.playing = false; v.icon(); return; }
   v.playing = !reduced; v.icon(); v.loop?.();
+};
+
+/* ---------- theme: light by default, the choice is remembered ---------- */
+const KEY = 'metric-vla-slides-theme', dark = () => document.documentElement.dataset.theme === 'dark';
+const paint = () => { // clips and the method figure have a dark version next to the light one
+  const on = dark(), name = u => u.replace(/(_dark)?(\.\w+)$/, on ? '_dark$2' : '$2'); $('[data-do=theme]').textContent = on ? 'Light' : 'Dark';
+  $$('img[data-dark]').forEach(m => { if (on || m.src.includes('_dark')) m.src = name(m.getAttribute('src')); });
+  $$('video[data-dark]').forEach(v => { const u = name(v.dataset.src); if (u === v.dataset.src) return; v.dataset.src = u; v.poster = name(v.getAttribute('poster')); if (v.asked) { v.asked = null; v.pause(); v.removeAttribute('src'); v.load(); fetchClip(v); } });
+};
+const theme = () => {
+  if (dark()) delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = 'dark';
+  try { dark() ? localStorage.setItem(KEY, 'dark') : localStorage.removeItem(KEY); } catch {}
+  paint(); const s = slides[cur]; if (s.dataset.cues && $('video[data-dark]', s)) clip(s, step, null); speaker();
 };
 
 /* ---------- navigation ---------- */
@@ -148,18 +162,18 @@ const menu = $('.s-menu');
 const toggleMenu = on => {
   if (!on) { menu.hidden = true; return; } menu.replaceChildren(); let part, box;
   slides.forEach((s, i) => { if (s.dataset.part !== part) { part = s.dataset.part; box = el('div', '', `<h3>${part}</h3>`); menu.append(box); } const b = el('button', '', `<small>${i + 1}</small>${s.dataset.name}`); b.type = 'button'; if (i === cur) b.setAttribute('aria-current', 'true'); b.onclick = () => { toggleMenu(false); if (i !== cur) show(i); }; box.append(b); });
-  menu.append(el('p', '', 'Arrow keys, space or a clicker: step. F: full screen. S: speaker view. O or Esc: this list. Home and End: first and last slide.')); menu.hidden = false; $('[aria-current]', menu).focus();
+  menu.append(el('p', '', 'Arrow keys, space or a clicker: step. F: full screen. T: light or dark theme. S: speaker view. O or Esc: this list. Home and End: first and last slide.')); menu.hidden = false; $('[aria-current]', menu).focus();
 };
 
 /* ---------- speaker view ---------- */
 function notes() {
   if (popup && !popup.closed) return popup.focus(); popup = open('', 'metric-vla-notes', 'width=900,height=640'); if (!popup) return alert('Please allow pop-ups to open the speaker view.');
-  popup.document.write(`<!DOCTYPE html><title>Speaker view</title><style>body{margin:0;padding:28px 34px;font:17px/1.5 system-ui,sans-serif;color:#20222e;background:#f4f5f8}header{display:flex;justify-content:space-between;color:#666a78}#t{font-size:34px;color:#20222e;font-variant-numeric:tabular-nums}h1{font-size:24px;margin:14px 0}#n p{font-size:22px;line-height:1.5;margin:0 0 14px;color:#8b909c}#n p.on{color:#20222e}footer{border-top:1px solid #d9dce4;margin-top:22px;padding-top:14px;color:#666a78}button{font:inherit;padding:8px 18px;margin-right:8px;cursor:pointer}</style><header><span id="k"></span><span><span id="t"></span> <button id="r">Reset timer</button></span></header><h1></h1><div id="n"></div><footer><p id="x"></p><button id="b">Back</button><button id="f">Next</button></footer>`); popup.document.close();
+  popup.document.write(`<!DOCTYPE html><title>Speaker view</title><style>:root{--a:#20222e;--b:#f4f5f8;--c:#666a78;--d:#8b909c;--e:#d9dce4}:root[data-theme=dark]{--a:#e6ebf2;--b:#151a22;--c:#a3afbe;--d:#75839a;--e:#394759;color-scheme:dark}body{margin:0;padding:28px 34px;font:17px/1.5 system-ui,sans-serif;color:var(--a);background:var(--b)}header{display:flex;justify-content:space-between;color:var(--c)}#t{font-size:34px;color:var(--a);font-variant-numeric:tabular-nums}h1{font-size:24px;margin:14px 0}#n p{font-size:22px;line-height:1.5;margin:0 0 14px;color:var(--d)}#n p.on{color:var(--a)}footer{border-top:1px solid var(--e);margin-top:22px;padding-top:14px;color:var(--c)}button{font:inherit;padding:8px 18px;margin-right:8px;cursor:pointer}</style><header><span id="k"></span><span><span id="t"></span> <button id="r">Reset timer</button></span></header><h1></h1><div id="n"></div><footer><p id="x"></p><button id="b">Back</button><button id="f">Next</button></footer>`); popup.document.close();
   const d = popup.document; let st = Date.now(); $('#r', d).onclick = () => { st = Date.now(); }; $('#b', d).onclick = back; $('#f', d).onclick = next; d.addEventListener('keydown', keys);
   const iv = setInterval(() => { if (!popup || popup.closed) return clearInterval(iv); const q = Math.floor((Date.now() - st) / 1000); $('#t', d).textContent = `${Math.floor(q / 60)}:${String(q % 60).padStart(2, '0')}`; }, 250); speaker();
 }
 function speaker() {
-  if (!popup || popup.closed) return; const d = popup.document, s = slides[cur], N = $('.notes', s).innerHTML.split('||'); if (!$('h1', d)) return;
+  if (!popup || popup.closed) return; const d = popup.document, s = slides[cur], N = $('.notes', s).innerHTML.split('||'); if (!$('h1', d)) return; d.documentElement.dataset.theme = dark() ? 'dark' : 'light';
   $('#k', d).textContent = `Slide ${cur + 1} of ${slides.length}${steps(s) ? `, step ${step + 1} of ${steps(s) + 1}` : ''}`; $('h1', d).textContent = s.dataset.name; $('#n', d).innerHTML = N.map((n, i) => `<p class="${N.length === 1 || i === Math.min(step, N.length - 1) ? 'on' : ''}">${n.trim()}</p>`).join(''); $('#x', d).textContent = slides[cur + 1] ? `Next: ${slides[cur + 1].dataset.name}` : 'Last slide';
 }
 
@@ -171,12 +185,12 @@ function keys(e) {
   if (c === 'ArrowRight' || c === 'ArrowDown' || c === 'PageDown') return stop(next); if (c === 'ArrowLeft' || c === 'ArrowUp' || c === 'PageUp') return stop(back);
   if (c === 'Space' && !t.closest?.('button, a, .v3-gl, .v3-chart')) return stop(e.shiftKey ? back : next);
   if (c === 'Home') return stop(() => show(0)); if (c === 'End') return stop(() => show(slides.length - 1)); if (c === 'KeyF') return stop(full); if (c === 'KeyS' && !t.closest?.('.t-obj')) return stop(notes);
-  if (c === 'KeyO') return stop(() => toggleMenu(true)); if (c === 'Escape') { const b = $('video.big'); b ? b.click() : stop(() => toggleMenu(true)); }
+  if (c === 'KeyT') return stop(theme); if (c === 'KeyO') return stop(() => toggleMenu(true)); if (c === 'Escape') { const b = $('video.big'); b ? b.click() : stop(() => toggleMenu(true)); }
 }
 addEventListener('keydown', keys, true); addEventListener('hashchange', fromHash); addEventListener('pagehide', () => popup?.close());
-$('.s-nav').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; ({ prev: back, next, menu: () => toggleMenu(true), notes, full })[b.dataset.do](); if (b.dataset.do !== 'menu') b.blur(); });
+$('.s-nav').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; ({ prev: back, next, menu: () => toggleMenu(true), notes, theme, full })[b.dataset.do](); if (b.dataset.do !== 'menu') b.blur(); });
 $$('.s-video').forEach(s => s.addEventListener('click', next));
 let sx = null; addEventListener('touchstart', e => { sx = e.touches.length === 1 && !e.target.closest('#viewer3d, svg, input, .s-menu') ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
 addEventListener('touchend', e => { if (!sx) return; const dx = e.changedTouches[0].clientX - sx[0], dy = e.changedTouches[0].clientY - sx[1]; sx = null; if (Math.abs(dx) > 50 && Math.abs(dx) > 1.6 * Math.abs(dy)) dx < 0 ? next() : back(); });
 let idle; const wake = () => { document.body.classList.remove('idle'); clearTimeout(idle); idle = setTimeout(() => document.body.classList.add('idle'), 3500); }; addEventListener('pointermove', wake); addEventListener('keydown', wake); wake();
-window.__deck = { show, next, back, get at() { return [cur, step]; } }; fromHash();
+window.__deck = { show, next, back, get at() { return [cur, step]; } }; paint(); fromHash();
