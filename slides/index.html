@@ -9,7 +9,7 @@
   <meta property="og:image" content="https://colin-de.github.io/Metric-VLA/static/images/teaser.png">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="../static/css/style.css?v=12">
-  <link rel="stylesheet" href="deck.css?v=1">
+  <link rel="stylesheet" href="deck.css?v=2">
   <script type="importmap">{"imports":{"three":"../static/vendor/three/three.module.min.js","three/addons/":"../static/vendor/three/"}}</script>
   <script type="module" src="../static/js/viewer3d.js?v=7"></script>
   <script type="module" src="deck.js?v=1"></script>
@@ -21,10 +21,10 @@
   <h1>Metric-VLA</h1>
   <p class="s-sub">Closing the Loop Between 3D <b class="c-goal">Object Pose</b> and <b class="c-res">Action</b></p>
   <p class="s-auth"><span>Weihang Li<sup>1,2</sup>,</span> <span>Junwen Huang<sup>1,2,3,†</sup>,</span> <span>Muayad Chalabi<sup>1</sup>,</span> <span>Yuan Feng<sup>1</sup>,</span> <span>Yuming Li<sup>1,5</sup>,</span> <span>Junsheng Ding<sup>1</sup>,</span> <span>Yuan Tian<sup>4</sup>,</span> <span>Can Lin<sup>1</sup>,</span> <span>Slobodan Ilic<sup>1,5</sup>,</span> <span>Benjamin Busam<sup>1,2</sup></span></p>
-  <p class="s-aff"><sup>1</sup>Technical University of Munich &ensp; <sup>2</sup>Munich Center for Machine Learning &ensp; <sup>3</sup>SavorCode &ensp; <sup>4</sup>Meta &ensp; <sup>5</sup>Siemens AG &ensp; <sup>†</sup>Corresponding author</p>
+  <p class="s-aff"><span><sup>1</sup><img class="lg-tum" src="../static/images/logos/tum.svg" alt="">Technical University of Munich</span><span><sup>2</sup><img class="lg-mcml" src="../static/images/logos/mcml.png" alt="">Munich Center for Machine Learning</span><span><sup>3</sup><img class="lg-savorcode" src="../static/images/logos/savorcode.svg" alt="">SavorCode</span><span><sup>4</sup><img class="lg-meta" src="../static/images/logos/meta_mark.svg" alt="">Meta</span><span><sup>5</sup><img class="lg-siemens" src="../static/images/logos/siemens.svg" alt="">Siemens AG</span><span><sup>†</sup>Corresponding author</span></p>
   <div class="s-two">
     <figure><video data-loop src="media/simbox.mp4" poster="media/simbox.jpg" muted playsinline preload="none"></video><figcaption>“Move the box 8 cm to the right, and rotate it 40 degrees clockwise.” <i>Simulation</i></figcaption></figure>
-    <figure><video data-loop src="media/ropmug.mp4" poster="media/ropmug.jpg" muted playsinline preload="none"></video><figcaption>“Place the green mug between the beer delta can and the eres bottle.” <i>Real robot, 2×</i></figcaption></figure>
+    <figure><video data-loop src="media/ropmug.mp4?v=2" poster="media/ropmug.jpg?v=2" muted playsinline preload="none"></video><figcaption>“Place the green mug between the beer delta can and the eres bottle.” <i>Real robot, 2×</i></figcaption></figure>
   </div>
   <aside class="notes">Metric-VLA is a vision-language-action policy that follows metric instructions such as “move the box 8 cm to the right”. Both clips on this slide are our policy, in simulation and on the real robot. These slides are live: the 3D scenes and the charts can be operated during the talk.</aside>
 </section>
@@ -90,8 +90,8 @@
 <section class="slide s-clips" data-name="Real-robot videos" data-part="Benchmarks">
   <h2>Real-robot rollouts with the tracked residual <small>click a clip to enlarge it</small></h2>
   <div class="s-two">
-    <figure><video data-loop src="media/ropmug.mp4" poster="media/ropmug.jpg" muted playsinline preload="none" tabindex="0"></video><figcaption>“Place the green mug between the beer delta can and the eres bottle.”</figcaption></figure>
-    <figure><video data-loop src="media/ropbottle.mp4" poster="media/ropbottle.jpg" muted playsinline preload="none" tabindex="0"></video><figcaption>“Move the eres bottle 6.6 cm forward and 2 cm to the left and rotate it 15 degrees clockwise.”</figcaption></figure>
+    <figure><video data-loop src="media/ropmug.mp4?v=2" poster="media/ropmug.jpg?v=2" muted playsinline preload="none" tabindex="0"></video><figcaption>“Place the green mug between the beer delta can and the eres bottle.”</figcaption></figure>
+    <figure><video data-loop src="media/ropbottle.mp4?v=2" poster="media/ropbottle.jpg?v=2" muted playsinline preload="none" tabindex="0"></video><figcaption>“Move the eres bottle 6.6 cm forward and 2 cm to the left and rotate it 35 degrees clockwise.”</figcaption></figure>
   </div>
   <aside class="notes">Both clips run at 2× speed. The overlay shows the residual that the policy receives. Click a clip to enlarge it, click again to go back.</aside>
 </section>

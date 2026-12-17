@@ -22,7 +22,8 @@ body.dark { background: #15171b; }
 .s-sub { font-size: 2.6rem; margin: 1.2rem 0 1.6rem; }
 .s-auth { font-size: 1.5rem; line-height: 1.5; max-width: 78rem; margin: 0; text-wrap: balance; }
 .s-auth span { white-space: nowrap; }
-.s-aff { font-size: 1.15rem; color: var(--dim); margin: .7rem 0 2.2rem; }
+.s-aff { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .55rem 2.6rem; max-width: 66rem; font-size: 1.35rem; color: var(--dim); margin: 1rem 0 1.8rem; white-space: nowrap; } .s-aff span { display: inline-flex; align-items: center; } .s-aff sup { align-self: flex-start; margin-right: .3rem; line-height: 1; }
+.s-aff img { display: block; width: auto; height: 1.5rem; margin-right: .6rem; } .s-aff .lg-mcml { height: .95rem; } .s-aff .lg-meta { height: 1.3rem; } .s-aff .lg-siemens { height: 1.05rem; }
 sup { line-height: 0; font-size: .68em; }
 .s-two { display: grid; grid-template-columns: 1fr 1fr; gap: 2.4rem; width: 100%; }
 .s-two figure { margin: 0; } .s-two video { display: block; width: 100%; aspect-ratio: 16/9; border-radius: .7rem; background: #15171b; }
