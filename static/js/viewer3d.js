@@ -422,7 +422,7 @@ class Viewer {
       const ln = (S, c, w, until) => { x.strokeStyle = c; x.lineWidth = w; x.lineJoin = 'round'; x.beginPath(); for (let i = 0; i < d.n; i++) { if (until != null && i / d.hz > until) break; const a = X(i / d.hz), b = Y(S[i]); i ? x.lineTo(a, b) : x.moveTo(a, b); } x.stroke(); };
       if (B) ln(B, CSS.base, 1.6); x.globalAlpha = .32; ln(A, CSS.pose, 2); x.globalAlpha = 1; ln(A, CSS.pose, 2.2, this.t);
       const [a, b, f] = this.clock.at(this.t); x.fillStyle = CSS.pose; x.beginPath(); x.arc(X(this.t), Y(A[a] * (1 - f) + A[b] * f), 4, 0, 7); x.fill();
-      if (this.mode === 'rop') { x.fillStyle = '#fff'; for (const c of this.info.chunks) { const v = k ? c.deg : Math.hypot(...c.res); if (c.t <= this.T) { x.beginPath(); x.arc(X(c.t), Y(Math.min(v, mx)), 2.4, 0, 7); x.fill(); } } }
+      if (this.info.chunks) { x.fillStyle = '#fff'; for (const c of this.info.chunks) { const v = k ? c.deg : Math.hypot(...c.res); if (c.t <= this.T) { x.beginPath(); x.arc(X(c.t), Y(Math.min(v, mx)), 2.4, 0, 7); x.fill(); } } }
       if (B && !r) { x.textAlign = 'right'; x.fillStyle = CSS.pose; x.fillText('Metric-VLA', x1 - 46, y0 - 4); x.fillStyle = CSS.base; x.fillText('π0.5', x1 - 8, y0 - 4); }
     };
     row(0, 0, '', 'distance to goal, cm'); if (this.rot) row(1, 1, '°', 'rotation to goal');

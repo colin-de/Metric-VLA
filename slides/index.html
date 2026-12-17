@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Metric-VLA: interactive slides</title>
+  <meta name="description" content="Interactive slides for Metric-VLA, with live 3D rollouts, step-by-step animations and explorable results.">
+  <meta property="og:title" content="Metric-VLA: interactive slides">
+  <meta property="og:image" content="https://colin-de.github.io/Metric-VLA/static/images/teaser.png">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../static/css/style.css?v=12">
+  <link rel="stylesheet" href="deck.css?v=1">
+  <script type="importmap">{"imports":{"three":"../static/vendor/three/three.module.min.js","three/addons/":"../static/vendor/three/"}}</script>
+  <script type="module" src="../static/js/viewer3d.js?v=7"></script>
+  <script type="module" src="deck.js?v=1"></script>
+</head>
+<body>
+<main class="deck" aria-label="Slides">
+
+<section class="slide s-title" data-name="Title" data-part="Opening">
+  <h1>Metric-VLA</h1>
+  <p class="s-sub">Closing the Loop Between 3D <b class="c-goal">Object Pose</b> and <b class="c-res">Action</b></p>
+  <p class="s-auth"><span>Weihang Li<sup>1,2</sup>,</span> <span>Junwen Huang<sup>1,2,3,†</sup>,</span> <span>Muayad Chalabi<sup>1</sup>,</span> <span>Yuan Feng<sup>1</sup>,</span> <span>Yuming Li<sup>1,5</sup>,</span> <span>Junsheng Ding<sup>1</sup>,</span> <span>Yuan Tian<sup>4</sup>,</span> <span>Can Lin<sup>1</sup>,</span> <span>Slobodan Ilic<sup>1,5</sup>,</span> <span>Benjamin Busam<sup>1,2</sup></span></p>
+  <p class="s-aff"><sup>1</sup>Technical University of Munich &ensp; <sup>2</sup>Munich Center for Machine Learning &ensp; <sup>3</sup>SavorCode &ensp; <sup>4</sup>Meta &ensp; <sup>5</sup>Siemens AG &ensp; <sup>†</sup>Corresponding author</p>
+  <div class="s-two">
+    <figure><video data-loop src="media/simbox.mp4" poster="media/simbox.jpg" muted playsinline preload="none"></video><figcaption>“Move the box 8 cm to the right, and rotate it 40 degrees clockwise.” <i>Simulation</i></figcaption></figure>
+    <figure><video data-loop src="media/ropmug.mp4" poster="media/ropmug.jpg" muted playsinline preload="none"></video><figcaption>“Place the green mug between the beer delta can and the eres bottle.” <i>Real robot, 2×</i></figcaption></figure>
+  </div>
+  <aside class="notes">Metric-VLA is a vision-language-action policy that follows metric instructions such as “move the box 8 cm to the right”. Both clips on this slide are our policy, in simulation and on the real robot. These slides are live: the 3D scenes and the charts can be operated during the talk.</aside>
+</section>
+
+<section class="slide s-video" data-name="Why metric instructions are hard" data-part="Motivation" data-cues="3.6,5.9,9.1,15.1,21.9">
+  <video data-src="media/motivation.mp4" poster="media/motivation.jpg" muted playsinline></video>
+  <aside class="notes">“Move the bottle 10 cm to the right.” || To follow this, the policy has to know how far the bottle has already moved. || And how much motion remains. In current VLAs both are implicit. || Pose estimation and policy learning have been developed apart. || Metric-VLA joins them: the pose gives the policy a residual. || And each action changes the pose, so the loop closes.</aside>
+</section>
+
+<section class="slide" data-name="Try it: image only, or image and pose" data-part="Motivation" data-steps="1" data-toy="see">
+  <h2>One frame cannot tell a <b class="c-goal">pending</b> command from a <b class="c-res">finished</b> one</h2>
+  <div class="s-toy"></div>
+  <aside class="notes">Drag the bottle. With the image only, nothing in the frame says where the bottle started, so the two situations look the same. || With the object pose and its residual, the same frame comes with the motion that remains. Change the distance or direction, and drag the bottle again: the residual goes to zero at the goal.</aside>
+</section>
+
+<section class="slide s-video" data-name="Goal pose and residual" data-part="Method" data-cues="2.5,4.0,6.2,13.9">
+  <video data-src="media/residual.mp4" poster="media/residual.jpg" muted playsinline></video>
+  <aside class="notes">A real scene: place the green cup 5 cm to the left of the Dettol bottle. || This is the current pose of the cup. || The instruction defines its goal pose. || The residual is the pose change that remains, 21.9 cm here. || While the robot moves, part of it has been executed, and 15.0 cm remain at this moment. || At the goal the residual is zero.</aside>
+</section>
+
+<section class="slide" data-name="Method overview" data-part="Method" data-steps="4" data-method>
+  <h2>Metric-VLA: from an instruction to a closed pose loop</h2>
+  <div class="s-method"><img src="media/method.webp" width="4112" height="1206" alt="Method overview: semantic goal reasoning, object pose tokens, and pose-conditioned action generation."><i></i><i></i><i></i></div>
+  <div class="s-cap">
+    <p>Three parts, connected by the 6D pose of the commanded object.</p>
+    <p><b class="c-goal">Semantic goal reasoning.</b> Once per command, the reasoner finds the object and the references, and composes the goal pose from geometric primitives, so the numbers in the command are never regressed.</p>
+    <p><b class="c-res">Object pose tokens.</b> One token holds the current pose, the other holds the residual to the goal. Entries that the command leaves free are masked.</p>
+    <p><b class="c-act">Pose-conditioned actions.</b> The action expert attends to both tokens, and the residual also modulates its normalization layers.</p>
+    <p><b class="c-res">Closing the loop.</b> After each action chunk, a CAD-free tracker fuses visual point tracks with gripper kinematics and refreshes the pose and the residual.</p>
+  </div>
+  <aside class="notes">Overview: three parts connected by the object pose. || Goal reasoning runs once at command time. || Two continuous tokens carry the current pose and the residual. || The action expert is built on π0.5 and predicts an action chunk. || The tracker re-observes the object after every chunk, which makes this feedback control and not a one-time plan.</aside>
+</section>
+
+<section class="slide s-video s-dark" data-name="The pipeline on one rollout" data-part="Method" data-cues="4.4,7.4,10.4,13.8">
+  <video data-src="media/pipeline.mp4" poster="media/pipeline.jpg" muted playsinline></video>
+  <aside class="notes">One simulated rollout: place the remote control on top of the box. First, the pose of the remote. || Then the goal pose on the box. || The residual between them: 197 mm and 0 degrees. || The pose tokens condition the action expert. || Now the loop runs until the remote lies on the box.</aside>
+</section>
+
+<section class="slide s-video" data-name="LIBERO-Pose benchmark" data-part="Benchmarks" data-cues="5.3">
+  <video data-src="media/libero.mp4" poster="media/libero.jpg" muted playsinline></video>
+  <aside class="notes">Standard suites check whether a task is complete. LIBERO-Pose scores the final object pose against the commanded one. || Commands range from 1 to 25 cm and 5 to 120 degrees, in three families with 12 task types. The test set has 540 tasks on 30 objects, 10 of them unseen.</aside>
+</section>
+
+<section class="slide s-live" data-name="Live 3D: simulation" data-part="Benchmarks" data-viewer="sim">
+  <h2>Live: LIBERO-Pose rollouts in 3D <small>same scene, different commands</small></h2>
+  <div class="s-host"><div id="viewer3d"></div></div>
+  <p class="s-foot">Successful rollouts chosen for illustration. Over all 540 tasks, Metric-VLA succeeds in 71.3%. Drag to orbit, click another command or a goal.</p>
+  <aside class="notes">This is the recorded rollout replayed in 3D. Pick another command on the right: the start is the same, only the instruction changes. “Compare” shows π0.5 on the same task. A clear example is the glass with “12 cm to the right”: π0.5 moves it about 17 cm. These are selected successes; the overall rate is 71.3%.</aside>
+</section>
+
+<section class="slide s-video" data-name="ROP benchmark" data-part="Benchmarks" data-cues="10.4">
+  <video data-src="media/rop.mp4" poster="media/rop.jpg" muted playsinline></video>
+  <aside class="notes">ROP, Robot Object Pose in Real World, brings 8 of the 12 task types to a Franka Research 3. || 121 test cases, 20 of them on unseen objects, scored on the final object pose.</aside>
+</section>
+
+<section class="slide s-live" data-name="Live 3D: real robot" data-part="Benchmarks" data-viewer="rop">
+  <h2>Live: ROP rollouts on the real robot, in 3D <small>rebuilt from the robot logs and the RGB-D camera</small></h2>
+  <div class="s-host"></div>
+  <p class="s-foot">Successful rollouts chosen for illustration. Over all 121 cases, Metric-VLA succeeds in 88 (72.7%). White dots are replanning steps. The last four runs, on unseen objects, used an earlier checkpoint and a goal computed from the instruction by rule.</p>
+  <aside class="notes">Real rollouts. The photos show the scene before and after. White dots mark the moments when the policy receives a refreshed residual. The last four runs show objects that were never manipulated in the training demonstrations. They were recorded with an earlier checkpoint and a goal computed from the instruction by rule.</aside>
+</section>
+
+<section class="slide s-clips" data-name="Real-robot videos" data-part="Benchmarks">
+  <h2>Real-robot rollouts with the tracked residual <small>click a clip to enlarge it</small></h2>
+  <div class="s-two">
+    <figure><video data-loop src="media/ropmug.mp4" poster="media/ropmug.jpg" muted playsinline preload="none" tabindex="0"></video><figcaption>“Place the green mug between the beer delta can and the eres bottle.”</figcaption></figure>
+    <figure><video data-loop src="media/ropbottle.mp4" poster="media/ropbottle.jpg" muted playsinline preload="none" tabindex="0"></video><figcaption>“Move the eres bottle 6.6 cm forward and 2 cm to the left and rotate it 15 degrees clockwise.”</figcaption></figure>
+  </div>
+  <aside class="notes">Both clips run at 2× speed. The overlay shows the residual that the policy receives. Click a clip to enlarge it, click again to go back.</aside>
+</section>
+
+<section class="slide" data-name="Results in simulation" data-part="Results" data-chart="sim">
+  <h2>LIBERO-Pose: success on the <b class="c-res">final object pose</b></h2>
+  <div class="s-chart"></div>
+  <aside class="notes">Overall, 71.3% against 17.4% for the strongest learned baseline and 4.4% for π0.5. Switch to Metric: the baselines drop to 3% or less, while Semantic is where they do best. On unseen objects we keep 60.6%. Depth input alone does not help: SpatialVLA, GeoVLA and PointACT use RGB-D.</aside>
+</section>
+
+<section class="slide" data-name="Results on the real robot" data-part="Results" data-chart="rop">
+  <h2>ROP: <b class="c-res">88</b> of 121 real cases, against 29 for π<sub>0.5</sub></h2>
+  <div class="s-chart"></div>
+  <aside class="notes">88 of 121 against 29 of 121. The gap is largest on translation, 22 against 1 of 30. It is small for spatial relations without a distance, 27 against 20 of 35, where a semantic policy already does well. On unseen objects, 14 against 2 of 20.</aside>
+</section>
+
+<section class="slide" data-name="Ablation: the residual must stay fresh" data-part="Results" data-steps="1" data-toy="nudge">
+  <h2>The residual has to be there, and it has to be <b class="c-res">updated</b></h2>
+  <div class="s-split"><div class="s-toy"></div><div class="s-chart" data-chart="abl"></div></div>
+  <aside class="notes">Nudge the bottle during execution. With an updated residual the arrow still ends at the goal. || Frozen at the start, the same arrow now ends in the wrong place. In the experiment, freezing both tokens drops success from 80.7% to 26.7%, and removing the residual drops it to 8.1%. The layer modulation is not significant overall: 79.8 against 80.7.</aside>
+</section>
+
+<section class="slide" data-name="What perception costs" data-part="Results" data-steps="3" data-chart="cells">
+  <h2>From ground-truth poses to predicted ones: <b class="c-res">80.7%</b> to <b class="c-res">71.3%</b></h2>
+  <div class="s-chart"></div>
+  <aside class="notes">With simulator poses at every step, the policy reaches 80.7%. || Running our tracker from the true start pose costs 4 points. || Estimating the start pose, which also anchors the goal, costs another 4.1. || Predicting the object mask costs 1.3 more. That is the full system at 71.3%.</aside>
+</section>
+
+<section class="slide s-end" data-name="Takeaways and limitations" data-part="Closing" data-steps="1">
+  <h2>Takeaways</h2>
+  <ul>
+    <li>A metric command becomes a goal pose, and control becomes reducing a <b class="c-res">residual</b>.</li>
+    <li>The residual has to be refreshed from the tracked object after every action chunk.</li>
+    <li>With predicted poses: 71.3% on LIBERO-Pose and 72.7% on ROP, including unseen objects.</li>
+  </ul>
+  <div class="s-step">
+    <h2>Limitations</h2>
+    <ul>
+      <li>Single-stage tasks with static targets. Multi-step sequencing is open.</li>
+      <li>Real commands below 5 cm or 30° approach measurement uncertainty, so they are evaluated in simulation only.</li>
+      <li>Perception still costs about 9 points compared with ground-truth poses.</li>
+    </ul>
+  </div>
+  <aside class="notes">Three things to remember. || And what remains open: multi-step tasks, very small motions on the real robot, and the remaining perception gap.</aside>
+</section>
+
+<section class="slide s-thanks" data-name="Thank you" data-part="Closing">
+  <h1>Thank you</h1>
+  <p class="s-links"><a href="../">Project page</a><a href="https://arxiv.org/abs/2611.37830" target="_blank" rel="noopener">arXiv 2611.37830</a><a href="https://github.com/colin-de/Metric-VLA" target="_blank" rel="noopener">Code</a></p>
+  <p class="s-jump">Jump back to: <a href="#/8">simulation in 3D</a><a href="#/10">real robot in 3D</a><a href="#/12">results</a><a href="#/14">ablation</a></p>
+  <pre>@article{li2026metricvla,
+  title   = {Metric-VLA: Closing the Loop Between 3D Object Pose and Action},
+  author  = {Li, Weihang and Huang, Junwen and Chalabi, Muayad and Feng, Yuan and
+             Li, Yuming and Ding, Junsheng and Tian, Yuan and Lin, Can and
+             Ilic, Slobodan and Busam, Benjamin},
+  journal = {arXiv preprint arXiv:2611.37830},
+  year    = {2026}
+}</pre>
+  <aside class="notes">Thank you. The links below jump back to the live demos and the charts for questions.</aside>
+</section>
+</main>
+
+<nav class="s-nav" aria-label="Slide controls">
+  <button type="button" data-do="prev" aria-label="Previous step">‹</button>
+  <button type="button" data-do="menu" class="s-num" aria-label="All slides"></button>
+  <button type="button" data-do="next" aria-label="Next step">›</button>
+  <button type="button" data-do="notes" aria-label="Speaker view">Notes</button>
+  <button type="button" data-do="full" aria-label="Full screen">Full screen</button>
+</nav>
+<div class="s-prog" aria-hidden="true"><i></i></div>
+<div class="s-menu" role="dialog" aria-label="All slides" hidden></div>
+<p class="s-rotate">Turn your phone sideways for a larger view.</p>
+</body>
+</html>
