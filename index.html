@@ -130,7 +130,7 @@
             <figcaption><span class="chip sim">LIBERO-Pose</span> <span class="chip sem">semantic</span> <i>“Place the remote control on top of the box.”</i></figcaption>
           </figure>
           <figure>
-            <video autoplay muted loop playsinline preload="metadata" poster="static/videos/sim_box_move_rotate.jpg"><source src="static/videos/sim_box_move_rotate.mp4" type="video/mp4"></video>
+            <video autoplay muted loop playsinline preload="metadata" poster="static/videos/sim_box_move_rotate.jpg"><source src="static/videos/sim_box_move_rotate.mp4?v=2" type="video/mp4"></video>
             <figcaption><span class="chip sim">LIBERO-Pose</span> <span class="chip met">metric</span> translate and rotate the box, viewed from above</figcaption>
           </figure>
           <figure>
@@ -138,7 +138,7 @@
             <figcaption><span class="chip real">ROP</span> <span class="chip sem">semantic</span> place the green mug between two objects (2× speed)</figcaption>
           </figure>
           <figure>
-            <video autoplay muted loop playsinline preload="metadata" poster="static/videos/rop_bottle_move_rotate.jpg"><source src="static/videos/rop_bottle_move_rotate.mp4" type="video/mp4"></video>
+            <video autoplay muted loop playsinline preload="metadata" poster="static/videos/rop_bottle_move_rotate.jpg?v=2"><source src="static/videos/rop_bottle_move_rotate.mp4?v=2" type="video/mp4"></video>
             <figcaption><span class="chip real">ROP</span> <span class="chip met">metric</span> move the bottle forward and left, then rotate it clockwise (2× speed)</figcaption>
           </figure>
         </div>
@@ -181,7 +181,7 @@
     <div class="columns is-centered has-text-centered">
       <div class="column">
         <h2 class="title is-3">Motivation</h2>
-        <video class="clip" autoplay muted loop playsinline preload="metadata" poster="static/videos/motivation_loop.jpg"><source src="static/videos/motivation_loop.mp4" type="video/mp4"></video>
+        <video class="clip" autoplay muted loop playsinline preload="metadata" poster="static/videos/motivation_loop.jpg"><source src="static/videos/motivation_loop.mp4?v=2" type="video/mp4"></video>
         <div class="content has-text-justified">
           <p>To follow <i>“move the bottle 10&nbsp;cm to the right”</i>, a policy has to know how far the object has moved and how much remains. Pose estimation and policy learning have developed apart, so current VLAs leave both quantities implicit. Metric-VLA puts them in one loop: the residual to the goal conditions the policy, and every action changes the pose that the next residual is computed from.</p>
         </div>
@@ -206,11 +206,11 @@
         </div>
         <div class="clips">
           <figure>
-            <video class="clip" autoplay muted loop playsinline preload="metadata" poster="static/videos/residual_walkthrough.jpg"><source src="static/videos/residual_walkthrough.mp4" type="video/mp4"></video>
+            <video class="clip" autoplay muted loop playsinline preload="metadata" poster="static/videos/residual_walkthrough.jpg"><source src="static/videos/residual_walkthrough.mp4?v=2" type="video/mp4"></video>
             <figcaption>A metric instruction defines a goal pose. As the robot acts, the tracked pose answers what has changed, and the residual answers how much remains (21.9&nbsp;cm → 15.0&nbsp;cm → 0).</figcaption>
           </figure>
           <figure>
-            <video class="clip" autoplay muted loop playsinline preload="metadata" poster="static/videos/sim_pipeline.jpg"><source src="static/videos/sim_pipeline.mp4" type="video/mp4"></video>
+            <video class="clip" autoplay muted loop playsinline preload="metadata" poster="static/videos/sim_pipeline.jpg"><source src="static/videos/sim_pipeline.mp4?v=2" type="video/mp4"></video>
             <figcaption>The same loop in LIBERO-Pose: object-centric pose estimation, a language-grounded goal, residual estimation, and pose-conditioned closed-loop manipulation.</figcaption>
           </figure>
         </div>
