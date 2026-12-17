@@ -8,7 +8,7 @@ const BASE = new URL('../viewer3d/', import.meta.url).href;
 const C = { pose: 0x58b4ea, goal: 0xe8795f, path: 0x58b4ea, act: 0x6fce7f, base: 0xb9bec6 };
 const CSS = { pose: '#58b4ea', base: '#9aa1ab', goal: '#e8795f', act: '#6fce7f' };
 const GROUP = { metric: ['met', 'metric'], semantic: ['sem', 'semantic'], compose: ['cmp', 'composed'] };
-const FAM = { JNT: 'metric', ROT: 'metric', 'R-LR': 'compose', 'R-BT': 'semantic', 'R-ON': 'semantic', 'PT-dir': 'semantic', 'C-TWRD': 'compose' }, cap = s => s[0].toUpperCase() + s.slice(1) + '.';
+const FAM = { POS: 'metric', JNT: 'metric', ROT: 'metric', 'R-LR': 'compose', 'R-BT': 'semantic', 'R-ON': 'semantic', 'PT-dir': 'semantic', 'C-TWRD': 'compose' }, cap = s => s[0].toUpperCase() + s.slice(1) + '.';
 const V = (a, o = 0) => new THREE.Vector3(a[o], a[o + 1], a[o + 2]);
 const Q = (a, o = 0) => new THREE.Quaternion(a[o], a[o + 1], a[o + 2], a[o + 3]);
 const wxyz = q => new THREE.Quaternion(q[1], q[2], q[3], q[0]);
@@ -378,7 +378,7 @@ class Viewer {
     const short = { 'bottle-baby_cleansing_water': 'bottle', 'shoe-magenta_holes_right': 'shoe', 'remote-tv_white_quelle': 'remote', 'box-wasabi': 'box', 'teapot-white_rectangle_sprout': 'teapot', 'cutlery-fork_1': 'fork' };
     const sim = this.mode === 'sim', list = sim ? this.meta.tasks : this.man.rop.runs; this.ui.scenes.hidden = !sim;
     this.ui.scenes.replaceChildren(...this.man.sim.map((x, i) => { const b = el('button', '', short[x.objects[0]] + (x.unseen ? ' <small>unseen</small>' : '')); b.type = 'button'; b.setAttribute('aria-pressed', i === this.sel.sim[0]); b.onclick = () => { this.tour = false; this.sel.sim[1] = 0; this.setScene(i); }; return b; }));
-    this.ui.ins.replaceChildren(...list.map((t, k) => { const g = GROUP[sim ? t.group : FAM[t.family]], b = el('button', '', `<span class="chip ${g[0]}">${g[1]}</span><span></span>`); b.type = 'button'; b.lastChild.textContent = sim ? t.text : cap(t.text); b.setAttribute('aria-pressed', k === this.sel[this.mode][sim ? 1 : 0]); b.onclick = () => { this.tour = false; sim ? this.select(k) : this.setScene(k); }; return b; }));
+    this.ui.ins.replaceChildren(...list.map((t, k) => { const g = GROUP[sim ? t.group : FAM[t.family]], b = el('button', '', `<span class="v3-tags"><span class="chip ${g[0]}">${g[1]}</span>${!sim && t.unseen ? '<small>unseen object</small>' : ''}</span><span></span>`); b.type = 'button'; b.lastChild.textContent = sim ? t.text : cap(t.text); b.setAttribute('aria-pressed', k === this.sel[this.mode][sim ? 1 : 0]); b.onclick = () => { this.tour = false; sim ? this.select(k) : this.setScene(k); }; return b; }));
     if (!sim) {
       // the real-robot list is longer than the stage: it scrolls on its own, with the photos fixed below
       const l = el('div', 'v3-list', ''); l.append(...this.ui.ins.children); this.ui.ins.append(l);
@@ -387,7 +387,8 @@ class Viewer {
     }
     this.ui.note.innerHTML = this.mode === 'sim'
       ? 'Recorded closed-loop evaluation rollouts: one initial scene, six instructions. These six scenes are ones where Metric-VLA completes all six instructions; over all 540 test tasks it succeeds on 71.3% and π<sub>0.5</sub> on 4.4%. Both policies start from the same state. The curve is the distance between the object and Metric-VLA’s predicted goal; the axes mark the tracked pose fed to the policy.'
-      : 'Recorded real-robot rollouts. These eleven are successful cases; over all 121 test cases Metric-VLA satisfies 88 and π<sub>0.5</sub> 29. Gripper motion, action chunks (green) and goal poses come from the robot logs, the tabletop from the external RGB-D camera. Objects are scanned models placed at the measured start and end poses. While held, they follow the gripper; arm joints are solved from the recorded gripper pose. Dots on the curve are the residuals the policy read at each action chunk.';
+      : 'Recorded real-robot rollouts. These fifteen are successful cases; over all 121 test cases Metric-VLA satisfies 88 and π<sub>0.5</sub> 29. Gripper motion, action chunks (green) and goal poses come from the robot logs, the tabletop from the external RGB-D camera. Objects are scanned models placed at the measured start and end poses. While held, they follow the gripper; arm joints are solved from the recorded gripper pose. Dots on the curve are the residuals the policy read at each action chunk.'
+        + (this.man.rop.runs[this.sel.rop[0]].recon ? ' <b>This run:</b> the object was never manipulated in the training demonstrations. It was recorded with an earlier checkpoint and a goal computed from the instruction by rule, before gripper poses were logged; the path shown joins the robot states at each chunk with the commanded actions, which on logged runs lies within about 5 mm (median) of the measured path.' : '');
   }
   promptUI() {
     const i = this.info, c = $('.chip', this.ui.prompt), g = GROUP[this.mode === 'sim' ? i.group : FAM[i.family]]; c.className = 'chip ' + g[0]; c.textContent = g[1];
@@ -428,7 +429,7 @@ const fail = m => { root.innerHTML = `<p class="v3-fail">${m} The recorded video
 const io = new IntersectionObserver(async e => {
   if (!e.some(x => x.isIntersecting)) return; io.disconnect();
   try {
-    const man = await fetch(BASE + 'manifest.json?v=3').then(r => r.json()); await MeshoptDecoder.ready;
+    const man = await fetch(BASE + 'manifest.json?v=4').then(r => r.json()); await MeshoptDecoder.ready;
     const v = window.__v3 = new Viewer(root, man); document.addEventListener('visibilitychange', () => v.loop());
     const h = new URLSearchParams(location.search).get('demo'); await v.setMode(h === 'rop' ? 'rop' : 'sim');
   } catch (err) { console.error(err); fail('The 3D viewer needs WebGL 2, which is not available in this browser.'); }
