@@ -114,7 +114,7 @@ table.results.datasets th:first-child, table.results.datasets td:first-child { w
 .v3-seg button { padding: .35rem .85rem; border-radius: 6px; color: var(--dim) !important; font-weight: 600 !important; }
 .v3-seg small { font-weight: 400; opacity: .85; }
 .v3-seg button[aria-selected=true] { background: #eef1f4 !important; color: #14171b !important; }
-.v3-scenes { display: flex; flex-wrap: wrap; gap: .15rem; }
+.v3-scenes { display: flex; flex-wrap: wrap; gap: .15rem; flex: 1 1 100%; margin: 0 -.3rem; }
 .v3-scenes button { padding: .35rem .65rem; border-radius: 6px; color: var(--dim) !important; }
 .v3-scenes button:hover { color: var(--txt) !important; }
 .v3-scenes button[aria-pressed=true] { color: var(--txt) !important; background: #2b3037 !important; }
@@ -171,6 +171,7 @@ table.results.datasets th:first-child, table.results.datasets td:first-child { w
   .is-rop .v3-list { flex: none; max-height: 17rem; } }
 @media (max-width: 768px) {
   .v3-stage { aspect-ratio: 1 / 1.05; } .v3-ins { grid-template-columns: 1fr; } .v3-top { flex-direction: column; align-items: flex-start; gap: .35rem; } .v3-prompt p { font-size: 1.02rem; min-height: 2.7em; } .v3-read b { font-size: 1.25rem; }
+  .v3-scenes { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .v3-scenes button { flex: none; white-space: nowrap; }
   .v3-head { padding: .6rem; } .v3-seg { width: 100%; } .v3-seg button { flex: 1; padding: .35rem .4rem; } .v3-chart { height: 92px; }
 }
 @media (prefers-reduced-motion: reduce) { .v3-load i { animation: none; } }

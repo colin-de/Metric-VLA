@@ -172,7 +172,7 @@ class Viewer {
     const rim = new THREE.DirectionalLight(0x9cc7ff, .9); rim.position.set(-1.4, -1.2, 1.2); S.add(rim); const fill = this.fill = new THREE.DirectionalLight(0xffffff, 1.0); S.add(fill, fill.target);
     this.world = new THREE.Group(); S.add(this.world);
     new ResizeObserver(() => this.size()).observe(this.stage); new ResizeObserver(() => this.chart()).observe(this.ui.chart);
-    new IntersectionObserver(e => { this.visible = e[0].isIntersecting; if (this.visible) this.loop(); }, { rootMargin: '80px' }).observe(this.stage);
+    new IntersectionObserver(e => { this.visible = e.at(-1).isIntersecting; /* entries can arrive batched: the last one is current */ if (this.visible) this.loop(); }, { rootMargin: '80px' }).observe(this.stage);
     this.ray = new THREE.Raycaster();
     let down; canvas.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
     canvas.addEventListener('pointerup', e => { if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 5) { const g = this.pick(e); if (g) { this.tour = false; this.select(g.userData.k); } } });
@@ -205,7 +205,7 @@ class Viewer {
       const built = m === 'sim' ? await this.buildSim(this.man.sim[i]) : await this.buildRop(this.man.rop.runs[i]);
       if (token !== this.token) return;
       this.world.clear(); Object.assign(this, { all: null, robotB: null, objB: null, refs: null }, built); this.world.add(...built.add);
-      this.camera('obs', true); this.sceneUI(); await this.select(m === 'sim' ? (this.sel.sim[1] ?? 0) : 0);
+      this.camera('obs', true); this.sceneUI(); await this.select(m === 'sim' ? Math.min(this.sel.sim[1] ?? 0, this.meta.tasks.length - 1) : 0);
     } catch (e) { console.error(e); if (token === this.token) this.busy(true, 'This scene could not be loaded.'); }
   }
   busy(b, msg) { this.ui.load.hidden = !b; $('span', this.ui.load).textContent = msg || 'Loading 3D scene'; this.ui.load.classList.toggle('err', !!msg); }
@@ -336,7 +336,7 @@ class Viewer {
       this.raf = null; if (!this.visible || document.hidden) return; const dt = Math.min((now - last) / 1000, .1); last = now;
       if (this.playing && this.d) {
         if (this.t < this.T) { this.t = Math.min(this.t + dt * this.speed, this.T); this.pose(); this.chart(); }
-        else if ((this.hold += dt) > 2.2) { this.hold = 0; if (this.tour && this.mode === 'sim') this.select((this.sel.sim[1] + 1) % 6); else if (this.tour) this.setScene((this.sel.rop[0] + 1) % this.man.rop.runs.length); else { this.playing = false; this.icon(); } }
+        else if ((this.hold += dt) > 2.2) { this.hold = 0; if (this.tour && this.mode === 'sim') { if (this.sel.sim[1] + 1 < this.meta.tasks.length) this.select(this.sel.sim[1] + 1); else { this.sel.sim[1] = 0; this.setScene((this.sel.sim[0] + 1) % this.man.sim.length); } } else if (this.tour) this.setScene((this.sel.rop[0] + 1) % this.man.rop.runs.length); else { this.playing = false; this.icon(); } }
       }
       if (this.fly) { const f = this.fly; f.u = Math.min(f.u + dt / .9, 1); const e = f.u * f.u * (3 - 2 * f.u); this.cam.position.lerpVectors(f.p0, f.p1, e); this.O.target.lerpVectors(f.t0, f.t1, e); if (f.u === 1) this.fly = null; }
       if (this.mode === 'rop' && this.cloud) { const U = this.cloud.material.uniforms; U.s.value = this.h * this.R.getPixelRatio() / (2 * Math.tan(this.cam.fov * Math.PI / 360)); if (U.reveal.value < 2) { U.reveal.value += dt * 1.1; this.cloudSeen = true; } this.cloud.visible = this.show.cloud; }
@@ -380,9 +380,11 @@ class Viewer {
 
   /* ---- panels ---- */
   sceneUI() {
-    const short = { 'shoe-magenta_holes_right': 'shoe', 'can-cheakpeas': 'can', 'remote-tv_white_quelle': 'remote', 'glass-small_4': 'glass', 'cutlery-spoon_1': 'spoon' };
+    const short = { 'shoe-magenta_holes_right': 'clog', 'shoe-white_black_buckles': 'sandal', 'can-cheakpeas': 'can', 'can-monster_blue': 'tall can', 'bottle-evian_red': 'bottle', 'remote-tv_white_quelle': 'white remote', 'remote-silver': 'silver remote',
+      'glass-small_4': 'glass', 'box-koala': 'box', 'teapot-white_rectangle_sprout': 'teapot', 'cutlery-spoon_1': 'spoon', 'cutlery-fork_1': 'fork', 'cup-green_actys': 'cup', 'tube-baby_nivea_comfort': 'tube' };
     const sim = this.mode === 'sim', list = sim ? this.meta.tasks : this.man.rop.runs; this.ui.scenes.hidden = !sim;
     this.ui.scenes.replaceChildren(...this.man.sim.map((x, i) => { const b = el('button', '', short[x.objects[0]] + (x.unseen ? ' <small>unseen</small>' : '')); b.type = 'button'; b.setAttribute('aria-pressed', i === this.sel.sim[0]); b.onclick = () => { this.tour = false; this.sel.sim[1] = 0; this.setScene(i); }; return b; }));
+    if (sim) { const l = this.ui.scenes, b = l.children[this.sel.sim[0]]; l.scrollLeft = b.offsetLeft - l.offsetLeft - (l.clientWidth - b.offsetWidth) / 2; } // phone width: the strip scrolls sideways
     this.ui.ins.replaceChildren(...list.map((t, k) => { const g = GROUP[sim ? t.group : FAM[t.family]], b = el('button', '', `<span class="v3-tags"><span class="chip ${g[0]}">${g[1]}</span>${!sim && t.unseen ? '<small>unseen object</small>' : ''}</span><span></span>`); b.type = 'button'; b.lastChild.textContent = sim ? t.text : cap(t.text); b.setAttribute('aria-pressed', k === this.sel[this.mode][sim ? 1 : 0]); b.onclick = () => { this.tour = false; sim ? this.select(k) : this.setScene(k); }; return b; }));
     if (!sim) {
       // the real-robot list is longer than the stage: it scrolls on its own, with the photos fixed below
@@ -391,7 +393,7 @@ class Viewer {
       const b = l.children[this.sel.rop[0]]; l.scrollTop = b.offsetTop - (l.clientHeight - b.offsetHeight) / 2;
     }
     this.ui.note.innerHTML = this.mode === 'sim'
-      ? 'Recorded closed-loop evaluation rollouts: one initial scene, six instructions. The red ghost is the goal of the current instruction; “All six goals” adds the other five. These five scenes were picked because Metric-VLA completes all six instructions and sets the object down cleanly; over all 540 test tasks it succeeds on 71.3% and π<sub>0.5</sub> on 4.4%. Both policies start from the same state. The curve is the distance between the object and Metric-VLA’s predicted goal; the axes mark the tracked pose fed to the policy.'
+      ? 'Recorded closed-loop evaluation rollouts: one initial scene, several instructions. The red ghost is the goal of the current instruction; “All goals” adds the others. These are selected successes: 74 rollouts from 14 of the 90 test scenes that end with the object released and upright, so some scenes list fewer than their six instructions; over all 540 test tasks Metric-VLA succeeds on 71.3% and π<sub>0.5</sub> on 4.4%. Both policies start from the same state. The curve is the distance between the object and Metric-VLA’s predicted goal; the axes mark the tracked pose fed to the policy.'
       : 'Recorded real-robot rollouts. These fifteen are successful cases; over all 121 test cases Metric-VLA satisfies 88 and π<sub>0.5</sub> 29. Gripper motion, action chunks (green) and goal poses come from the robot logs, the tabletop from the external RGB-D camera. Objects are scanned models placed at the measured start and end poses. While held, they follow the gripper; arm joints are solved from the recorded gripper pose. Dots on the curve are the residuals the policy read at each action chunk.'
         + (this.man.rop.runs[this.sel.rop[0]].recon ? ' <b>This run:</b> the object was never manipulated in the training demonstrations. It was recorded with an earlier checkpoint and a goal computed from the instruction by rule, before gripper poses were logged; the path shown joins the robot states at each chunk with the commanded actions, which on logged runs lies within about 5 mm (median) of the measured path.' : '');
   }
@@ -403,7 +405,7 @@ class Viewer {
     const o = [], add = (k, label, get, set) => { const b = el('button', 'sw-' + k, `<i></i><span>${label}</span>`); b.type = 'button'; b.setAttribute('aria-pressed', get()); b.onclick = () => { set(!get()); b.setAttribute('aria-pressed', get()); this.pose(); }; o.push(b); };
     if (this.mode === 'sim') add('cmp', 'Compare with π<sub>0.5</sub>', () => this.compare, v => { this.compare = v; this.tags(); this.camera(this.camName === 'grip' ? 'obs' : this.camName || 'obs'); this.chart(); });
     const s = (k, l) => add(k, l, () => this.show[k], v => { this.show[k] = v; });
-    s('goal', 'Goal pose'); s('arrow', 'Residual'); s('path', 'Object path'); if (this.mode === 'sim') s('all', 'All six goals'); else { s('act', 'Action chunk'); s('cloud', 'RGB-D scene'); }
+    s('goal', 'Goal pose'); s('arrow', 'Residual'); s('path', 'Object path'); if (this.mode === 'sim') s('all', 'All goals'); else { s('act', 'Action chunk'); s('cloud', 'RGB-D scene'); }
     this.ui.opts.replaceChildren(...o); this.tags();
   }
   tags() { const c = this.compare; this.ui.tl.hidden = this.ui.tr.hidden = this.ui.split.hidden = !c; this.stage.classList.toggle('cmp', c); }
@@ -434,7 +436,7 @@ const fail = m => { root.innerHTML = `<p class="v3-fail">${m} The recorded video
 const io = new IntersectionObserver(async e => {
   if (!e.some(x => x.isIntersecting)) return; io.disconnect();
   try {
-    const man = await fetch(BASE + 'manifest.json?v=5').then(r => r.json()); await MeshoptDecoder.ready;
+    const man = await fetch(BASE + 'manifest.json?v=6').then(r => r.json()); await MeshoptDecoder.ready;
     const v = window.__v3 = new Viewer(root, man); document.addEventListener('visibilitychange', () => v.loop());
     const h = new URLSearchParams(location.search).get('demo'); await v.setMode(h === 'rop' ? 'rop' : 'sim');
   } catch (err) { console.error(err); fail('The 3D viewer needs WebGL 2, which is not available in this browser.'); }
